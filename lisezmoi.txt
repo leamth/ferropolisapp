@@ -1,0 +1,27 @@
+FERROPOLIS EN LIGNE
+===================
+
+Contenu du dossier
+- index.html ............ le jeu
+- config.js ............. tes réglages Supabase (2 valeurs à remplir)
+- photos/, carte/ ....... images des cartes et fond de carte
+- supabase/schema.sql ... script à lancer une fois dans Supabase (SQL Editor)
+
+Mise en ligne, en résumé
+1. Crée un projet sur supabase.com, colle supabase/schema.sql dans SQL Editor et clique sur Run.
+2. Dans Authentication, remplace les modèles d'e-mail « Magic link » et « Confirm sign up »
+   par un texte qui contient {{ .Token }} (le code à 6 chiffres).
+3. Copie l'URL du projet et la clé publique (anon / publishable) dans config.js.
+4. Glisse le dossier entier sur app.netlify.com/drop (avec un compte Netlify gratuit).
+
+Le guide détaillé est dans le document « Ferropolis en ligne : guide de mise en ligne ».
+
+Mises à jour SQL (si ton projet Supabase existe déjà)
+- supabase/maj-2-classement.sql : classement et collections des autres joueurs.
+- supabase/maj-3-regions.sql .... régions ouvertes par toi (maître du jeu).
+  Ensuite, pour ouvrir une région : Table Editor > game_config > open_regions,
+  par exemple {NAQ,OCC}. Codes : NAQ OCC ARA HDF PDL CVL BRE PAC IDF NOR GES BFC COR.
+  Une région n'apparaît dans le jeu que si ses cartes ont été ajoutées au jeu.
+- supabase/maj-4-profil-amis.sql  profil (photo, gare et ligne favorites), amis et échanges entre amis.
+  Crée aussi le dossier « avatars » dans Storage pour les photos de profil (512 Ko max par photo).
+  Pour supprimer une photo inappropriée : Storage > avatars > supprimer le fichier <id du joueur>.webp.
