@@ -766,6 +766,11 @@ details.danger .note{margin:10px 0}.danger-btn{background:#c0392b!important;colo
 .bidl{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto}.bidl li{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:7px 4px;border-bottom:1px dashed var(--line);font-size:14px}
 .bidl li.top{font-weight:800}.bidl li.me .bw{color:var(--red)}.bidl .ba{font:700 14px var(--fm);display:flex;align-items:center;gap:4px}.bidl .bt{color:var(--mute);font-size:12px;min-width:44px;text-align:right}
 
+
+/* Safari iOS : la face de la carte est positionnée dans le cadre (hauteur toujours définie), pour ne plus dépasser en bas */
+.tc{position:relative;overflow:hidden}
+.tc .face{position:absolute;inset:5px;height:auto;width:auto}
+
 </style>
 <script>
 {
