@@ -761,6 +761,11 @@ details.danger .note{margin:10px 0}.danger-btn{background:#c0392b!important;colo
 
 @media(max-width:820px){body.nbgap .side{padding-bottom:calc(var(--nbgap,60px) + env(safe-area-inset-bottom))!important}body.nbgap main{padding-bottom:calc(var(--nbgap,60px) + 100px + env(safe-area-inset-bottom))!important}body.nbgap .toast{bottom:calc(var(--nbgap,60px) + 80px + env(safe-area-inset-bottom))}}
 
+
+.bidh{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.bidh-t{font:700 12px var(--fm);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.bidl{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto}.bidl li{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:7px 4px;border-bottom:1px dashed var(--line);font-size:14px}
+.bidl li.top{font-weight:800}.bidl li.me .bw{color:var(--red)}.bidl .ba{font:700 14px var(--fm);display:flex;align-items:center;gap:4px}.bidl .bt{color:var(--mute);font-size:12px;min-width:44px;text-align:right}
+
 </style>
 <script>
 {
@@ -1304,6 +1309,12 @@ function aucTile(a){const c=C[a.card],me=a.seller===ME,lead=a.bidder===ME,on=liv
  <div class="am"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px"><span class="pr"><i class="coin"></i> ${fmt(a.bidder?a.bid:a.start)}</span><span class="cd${on&&a.ends-Date.now()<H?" hot":""}" data-end="${a.ends}">${left(a.ends-Date.now())}</span></div>
  <div class="note">${a.bidder?`${a.bids||1} offre${(a.bids||1)>1?"s":""} · <span data-who="${a.bidder}">${esc(who(a.bidder))}</span>`:"Mise de départ"}</div>
  ${st?`<span class="tag${lead||st==="Remportée"?" ok":st==="Surenchéri"?" ko":st==="Officielle"?" off":""}">${st}</span>`:""}</div></div>`}
+// historique des offres d'une vente (table bids, voir supabase/maj-5)
+async function loadBidHist(aid){const box=$("#bidh");if(!box||box.dataset.aid!==aid||!SB)return;let r;try{r=await SB.from("bids").select("bidder,amount,created_at").eq("auction_id",aid).order("created_at",{ascending:false}).limit(30)}catch(e){r={error:e}}
+ if(!box.isConnected)return;const p=box.querySelector("p");if(!r||r.error){p.textContent="Historique bientôt disponible.";return}
+ const rows=(r.data||[]).slice().sort((x,y)=>Date.parse(y.created_at)-Date.parse(x.created_at));if(!rows.length){p.textContent="Aucune offre enregistrée.";return}
+ const t=d=>{const x=new Date(d),n=new Date();return x.toDateString()===n.toDateString()?x.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):x.toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" "+x.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})};
+ p.outerHTML=`<ol class="bidl">${rows.map((b,i)=>`<li class="${i===0?"top":""}${b.bidder===ME?" me":""}"><span class="bw">${i===0?"★ ":""}${esc(who(b.bidder))}</span><span class="ba"><i class="coin"></i> ${fmt(b.amount)}</span><span class="bt">${t(b.created_at)}</span></li>`).join("")}</ol>`}
 function aucModal(aid){const a=AUC[aid];if(!a)return;const c=C[a.card],me=a.seller===ME,on=live(a),mb=minBid(a),mine=S.mkt.bids[aid]||0;
  openModal(`<div class="det"><div>${cardHTML(c,{force:1,noclick:1,count:0})}${credit(c)}</div><div><h3>${esc(short(c))}</h3>
  <p class="note" style="margin:0">${RN[c.rar]} · cote ${fmt(COTE[c.rar])} jetons · ${own(c.id)?`tu en as ${own(c.id)}`:"tu ne l'as pas encore"}</p>
@@ -1312,7 +1323,8 @@ function aucModal(aid){const a=AUC[aid];if(!a)return;const c=C[a.card],me=a.sell
  ${!on?`<p>Cette vente est terminée.</p>`:me?`<p class="note">C'est ta vente.${a.bidder?" Une offre a été faite : tu ne peux plus la retirer.":""}</p>${a.bidder?"":`<div class="acts"><button data-acancel="${aid}">Retirer de la vente</button></div>`}`:
  `<form class="acts" data-abid="${aid}" style="align-items:center"><label class="note" for="bidv">Ton offre</label><input id="bidv" type="number" inputmode="numeric" min="${mb}" step="10" value="${mb}" style="width:130px;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:700 16px var(--fm)"><button class="yel" type="submit">Enchérir</button></form>
  <p class="note">Offre minimale : ${fmt(mb)} jetons. Les jetons sont bloqués tant que tu mènes, et rendus si quelqu'un surenchérit.${mine?` Ton offre actuelle : ${fmt(mine)}.`:""} Une offre dans la dernière minute prolonge la vente d'une minute.</p>`}
- </div></div>`);
+ <div class="bidh" id="bidh" data-aid="${aid}"><div class="bidh-t">Historique des offres</div><p class="note">${a.bidder?"Chargement…":"Aucune offre pour l'instant."}</p></div>
+ </div></div>`);if(a.bidder)loadBidHist(aid);
  names([a.seller,a.bidder]).then(()=>document.querySelectorAll("#mbox [data-who]").forEach(e=>e.textContent=who(e.dataset.who)))}
 function sellPicker(){const cs=ACT.filter(c=>own(c.id)).sort((a,b)=>own(b.id)-own(a.id)||RAR.indexOf(b.rar)-RAR.indexOf(a.rar));
  openModal(`<h3 class="dis" style="font-size:26px;margin:0 0 4px">Quelle carte vendre ?</h3><p class="note" style="margin:0 0 14px">Tes doublons d'abord. La carte quitte ta collection pendant la vente.</p>${cs.length?`<div class="grid">${cs.map(c=>`<button data-asellc="${c.id}" style="all:unset;display:block;cursor:pointer;width:100%" aria-label="Vendre ${esc(short(c))}">${cardHTML(c,{noclick:1})}</button>`).join("")}</div>`:"<p>Ta collection est vide : ouvre d'abord des wagons.</p>"}`)}
@@ -1391,7 +1403,7 @@ async function initMkt(){
  if(data&&data.session&&data.session.user)afterLogin(data.session.user);else gate("email")}
 async function loadAuctions(){const {data,error}=await SB.from("auctions").select("*").limit(2000);if(error){MKT="err";return}
  AUC={};data.forEach(r=>{if(C[r.card])AUC[r.id]=rowToAuc(r)});MKT="on";MKTCACHE=false;afterAuc()}
-function afterAuc(){syncMkt();if(cur()==="encheres"&&!$("#modal").classList.contains("on"))auctions();navBadge()}
+function afterAuc(){syncMkt();{const h=$("#bidh");if(h&&$("#modal").classList.contains("on")&&AUC[h.dataset.aid]){if(document.activeElement&&document.activeElement.id==="bidv")loadBidHist(h.dataset.aid);else aucModal(h.dataset.aid)}}if(cur()==="encheres"&&!$("#modal").classList.contains("on"))auctions();navBadge()}
 function startMarket(){if(!SB||startMarket.done)return;startMarket.done=true;loadAuctions();
  SB.channel("auctions").on("postgres_changes",{event:"*",schema:"public",table:"auctions"},p=>{
   if(p.eventType==="DELETE"){if(p.old&&p.old.id)delete AUC[p.old.id]}else if(p.new&&C[p.new.card])AUC[p.new.id]=rowToAuc(p.new);afterAuc()}).subscribe();
