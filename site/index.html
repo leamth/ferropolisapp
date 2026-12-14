@@ -762,6 +762,9 @@ h2.sec .fw i.an{animation:tflip .45s cubic-bezier(.3,.7,.3,1) both}
 details.danger{margin:28px 0 8px;border-top:1px solid var(--line);padding-top:12px}details.danger summary{cursor:pointer;color:var(--mute);font-weight:600;font-size:14px}
 details.danger .note{margin:10px 0}.danger-btn{background:#c0392b!important;color:#fff!important;border-color:#a93226!important}.danger-btn:disabled{opacity:.45}
 
+
+@media(max-width:820px){body.nbgap .side{padding-bottom:calc(60px + env(safe-area-inset-bottom))!important}body.nbgap main{padding-bottom:calc(160px + env(safe-area-inset-bottom))!important}body.nbgap .toast{bottom:calc(140px + env(safe-area-inset-bottom))}}
+
 </style>
 <script>
 {
@@ -1617,6 +1620,13 @@ function flapify(){document.querySelectorAll(".view h2.sec:not([data-fl]),#modal
  parts.forEach(x=>x.remove());h.insertBefore(sp,h.firstChild)})}
 new MutationObserver(()=>flapify()).observe(document.body,{childList:true,subtree:true});
 addEventListener("hashchange",()=>{FLSEEN=new Set()});
+
+// Sur mobile, si un badge d'hébergeur (ex. « Powered by Netlify ») recouvre le bas de l'écran,
+// on remonte la barre d'onglets ; dès que le joueur ferme le badge, la barre redescend.
+function badgeGap(){const b=document.body;if(innerWidth>820){b.classList.remove("nbgap");return}
+ const y=innerHeight-12,mine=el=>!el||el===document.documentElement||el===b||el.closest(".side,#pack,#modal,#intro,.toast,main,.top");
+ const hit=[innerWidth-30,innerWidth/2,30].some(x=>!mine(document.elementFromPoint(x,y)));b.classList.toggle("nbgap",hit)}
+setInterval(badgeGap,1500);addEventListener("resize",badgeGap);setTimeout(badgeGap,600);
 addEventListener("hashchange",()=>{if(cur()!=="carte"){MV={lv:"reg",dep:null};selId=null}window.scrollTo(0,0);render()});
 document.addEventListener("click",e=>{const t=e.target,a=t.closest("[data-mline],[data-tear],[data-skip],[data-next],[data-close],[data-again],[data-buy],[data-open],[data-prem],[data-wait],[data-collect],[data-daily],[data-cal],[data-calv],[data-choose],[data-pick],[data-place],[data-unplace],[data-sell],[data-map],[data-mclose],[data-open-card],[data-trade],[data-guichet],[data-reg],[data-region],[data-group],[data-cback],[data-rf],[data-ach],[data-atab],[data-arf],[data-asell],[data-asellc],[data-aopen],[data-acancel],[data-seen],[data-buyp],[data-pay],[data-unsub],[data-acct],[data-mz],[data-mlv],[data-mdep],[data-unlock],[data-wclaim],[data-goal],[data-goals],[data-lotw],[data-player],[data-ptab],[data-logout],[data-resend],[data-otheremail],.tc[data-id],.r[data-id],#map [data-id],#bRevDet,#bReset");
  if(!a){if(t.id==="modal")closeModal();return}
