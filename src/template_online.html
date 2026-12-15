@@ -179,6 +179,18 @@ h2.sec small{font:700 13px var(--fb);color:var(--mute);text-transform:none}
 .aucc{all:unset;display:block;cursor:pointer;position:relative}
 .newb,.hasb{position:absolute;top:-7px;left:-5px;z-index:3;padding:3px 9px;border-radius:999px;font:800 11px/1.3 var(--fb);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 2px 0 var(--ink);border:2px solid var(--ink);transform:rotate(-6deg)}
 .newb{background:var(--yel);color:var(--ink)}
+.hsum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 12px}.hsum div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column}.hsum b{font:700 20px var(--fm)}.hsum span{font-size:12px;color:var(--mute)}
+.hist{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:6px}
+.hist li{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px;border-left:5px solid var(--line)}
+.hist .hc{all:unset;cursor:pointer;width:14px;height:14px;border-radius:50%;background:var(--rc);flex:none;box-shadow:0 0 0 3px #fff,0 0 0 4px var(--line)}
+.hist .hn{flex:1;min-width:0;display:flex;flex-direction:column}.hist .hn b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hist .hn>span{font-size:12px;color:var(--mute)}
+.hist .hp{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font:700 14px var(--fm);white-space:nowrap}
+.hist .hr{font:800 11px var(--fb);letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:#eef0f2;color:var(--mute)}
+.hist .h-w{border-left-color:#1f9d55}.hist .h-w .hr{background:#dff5e7;color:#137a40}
+.hist .h-l{border-left-color:#c9ced4}.hist .h-l .hr{background:#f1f2f4;color:#6b7280}
+.hist .h-s{border-left-color:var(--yel)}.hist .h-s .hr{background:#fff3cc;color:#8a6200}
+.hist .h-u .hr{background:#f1f2f4;color:#6b7280}
+@media (max-width:560px){.hsum{grid-template-columns:1fr 1fr}}
 .lotb{position:absolute;bottom:22%;right:-6px;z-index:3;padding:4px 10px;border-radius:8px;background:var(--navy);color:var(--yel);font:800 13px/1.2 var(--fm);letter-spacing:.04em;box-shadow:0 2px 0 var(--ink);transform:rotate(4deg)}
 .auc.lot .aucc::before,.auc.lot .aucc::after{content:"";position:absolute;inset:0;border-radius:15px;background:#fff;box-shadow:0 0 0 2px var(--ink);z-index:-1}
 .auc.lot .aucc::before{transform:translate(7px,-5px) rotate(3deg)}.auc.lot .aucc::after{transform:translate(4px,-2px) rotate(1.5deg)}
@@ -1288,6 +1300,7 @@ const minBid=a=>a.bidder?a.bid+Math.max(10,Math.ceil(a.bid*.05/10)*10):a.start;
 const left=ms=>{const s=Math.max(0,Math.floor(ms/1000));if(!s)return "Terminée";const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;return d?`${d} j ${h} h`:h?`${h} h ${String(m).padStart(2,"0")}`:`${m} min ${String(x).padStart(2,"0")} s`};
 const live=a=>a.ends>Date.now();
 function beep(){try{const ac=new (window.AudioContext||window.webkitAudioContext)(),o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.4);o.start();o.stop(ac.currentTime+.4)}catch(e){}}
+function histAdd(r,card,q,p,w){S.mkt.hist=[{r,c:card,q:q||1,p:p||0,w:w||null,t:Date.now()},...(S.mkt.hist||[])].slice(0,100)}
 function alertMe(msg){S.mkt.inbox=[{m:msg,t:Date.now()},...(S.mkt.inbox||[])].slice(0,20);
  if(S.sub){toast("🔔 "+msg);beep();try{if(window.Notification&&Notification.permission==="granted")new Notification("Ferropolis",{body:msg})}catch(e){}}
  navBadge()}
@@ -1295,15 +1308,20 @@ function navBadge(){const n=(S.mkt.inbox||[]).filter(x=>!x.seen).length;document
 function syncMkt(){if(MKT!=="on"||MKTCACHE)return;const now=Date.now();let ch=false;
  for(const [aid,amt] of Object.entries(S.mkt.bids)){const a=AUC[aid];
   if(!a){S.sil+=amt;delete S.mkt.bids[aid];ch=true;alertMe(`Une enchère a été retirée : tes ${fmt(amt)} jetons te sont rendus.`);continue}
-  if(a.bidder!==ME){S.sil+=amt;delete S.mkt.bids[aid];ch=true;
+  if(a.bidder!==ME){S.sil+=amt;delete S.mkt.bids[aid];ch=true;S.mkt.watch=S.mkt.watch||{};
+   if(live(a))S.mkt.watch[aid]=[a.card,qn(a),amt];else histAdd("lost",a.card,qn(a),a.bid,a.bidder);
    alertMe(live(a)?`On a surenchéri sur ${lotName(a.card,qn(a))} (${fmt(a.bid)} jetons). Tes ${fmt(amt)} jetons te sont rendus.`:`Enchère perdue sur ${lotName(a.card,qn(a))} : tes ${fmt(amt)} jetons te sont rendus.`);continue}
   if(!live(a)){const q=qn(a);S.col[a.card]=own(a.card)+q;S.last=[a.card,...S.last].slice(0,12);delete S.mkt.bids[aid];ch=true;
-   toast(q>1?`Adjugé ! ${q} exemplaires de ${cname(a.card)} rejoignent ta collection.`:`Adjugé ! ${cname(a.card)} rejoint ta collection.`);bump("win");finish(aid,"buyer")}}
+   histAdd("win",a.card,q,a.bid);toast(q>1?`Adjugé ! ${q} exemplaires de ${cname(a.card)} rejoignent ta collection.`:`Adjugé ! ${cname(a.card)} rejoint ta collection.`);bump("win");finish(aid,"buyer")}}
  for(const [aid,sv] of Object.entries(S.mkt.sales)){const a=AUC[aid],[card,q]=saleOf(sv);
   if(!a){S.col[card]=own(card)+q;delete S.mkt.sales[aid];ch=true;continue}
-  if(!live(a)){if(a.bidder){const g=Math.floor(a.bid*(1-FEE));S.sil+=g;alertMe(q>1?`Vendu ! Ton lot de ${q} ${cname(card)} est parti à ${fmt(a.bid)} jetons : +${fmt(g)} pour toi (commission 5 %).`:`Vendu ! ${cname(card)} est parti à ${fmt(a.bid)} jetons : +${fmt(g)} pour toi (commission 5 %).`)}
+  if(!live(a)){histAdd(a.bidder?"sold":"unsold",card,q,a.bidder?a.bid:a.start,a.bidder);if(a.bidder){const g=Math.floor(a.bid*(1-FEE));S.sil+=g;alertMe(q>1?`Vendu ! Ton lot de ${q} ${cname(card)} est parti à ${fmt(a.bid)} jetons : +${fmt(g)} pour toi (commission 5 %).`:`Vendu ! ${cname(card)} est parti à ${fmt(a.bid)} jetons : +${fmt(g)} pour toi (commission 5 %).`)}
    else{S.col[card]=own(card)+q;alertMe(q>1?`Ton lot de ${q} ${cname(card)} n'a pas trouvé preneur : les cartes reviennent dans ta collection.`:`${cname(card)} n'a pas trouvé preneur : la carte revient dans ta collection.`)}
    delete S.mkt.sales[aid];ch=true;finish(aid,"seller")}}
+ for(const [aid,[card,q,amt]] of Object.entries(S.mkt.watch||{})){const a=AUC[aid];
+  if(S.mkt.bids[aid]!==undefined){delete S.mkt.watch[aid];ch=true;continue}
+  if(!a){histAdd("lost",card,q,0,null);delete S.mkt.watch[aid];ch=true;continue}
+  if(!live(a)){if(a.bidder!==ME)histAdd("lost",card,q,a.bid,a.bidder);delete S.mkt.watch[aid];ch=true}}
  if(ch){save();if(!$("#modal").classList.contains("on")&&!$("#pack").classList.contains("on"))render();else header()}}
 let PROFILES={},LASTCLOUD="",ACCOUNT=false;
 function acctPill(){const p=PROFILES[ME];const e=$("#pAcc");if(!e||!p)return;e.hidden=false;const ii=e.querySelector("i"),src=avSrc(p.avatar);ii.style.background=okColor(p.color);ii.innerHTML=src?`<img src="${esc(src)}" alt="">`:esc((p.pseudo||"?")[0].toUpperCase());e.querySelector("b").textContent=p.pseudo}
@@ -1332,9 +1350,9 @@ function auctions(){const box=$("#aucBox");if(!box)return;
  list.sort(AV.so==="pa"?(a,b)=>pr(a)-pr(b):AV.so==="pd"?(a,b)=>pr(b)-pr(a):AV.so==="rar"?(a,b)=>RO.indexOf(C[a.card].rar)-RO.indexOf(C[b.card].rar)||a.ends-b.ends:(a,b)=>a.ends-b.ends);
  const nf=[AV.r,AV.k,AV.o,AV.f,AV.reg,AV.dep,AV.q.trim()].filter(Boolean).length,nNew=base.filter(a=>!own(a.card)).length;
  const sel=(k,lab,opts)=>`<label class="af"><span>${lab}</span><select data-af="${k}">${opts.map(([v,t])=>`<option value="${esc(v)}"${AV[k]===v?" selected":""}>${esc(t)}</option>`).join("")}</select></label>`;
- h+=`<div class="filters" style="align-items:center"><button class="chip" data-atab="live" aria-pressed="${AV.tab==="live"}">En cours · ${lv.length}</button><button class="chip" data-atab="sales" aria-pressed="${AV.tab==="sales"}">Mes ventes · ${mine.length}</button><button class="chip" data-atab="bids" aria-pressed="${AV.tab==="bids"}">Mes offres · ${bids.length}</button>
+ h+=`<div class="filters" style="align-items:center"><button class="chip" data-atab="live" aria-pressed="${AV.tab==="live"}">En cours · ${lv.length}</button><button class="chip" data-atab="sales" aria-pressed="${AV.tab==="sales"}">Mes ventes · ${mine.length}</button><button class="chip" data-atab="bids" aria-pressed="${AV.tab==="bids"}">Mes offres · ${bids.length}</button><button class="chip" data-atab="hist" aria-pressed="${AV.tab==="hist"}">Historique${(S.mkt.hist||[]).length?` · ${(S.mkt.hist||[]).length}`:""}</button>
  <button class="yel" data-asell style="margin-left:auto"${MKT==="on"?"":" disabled"}>Vendre une carte</button></div>
- <div class="filters">${["","C","N","R","E","L"].map(r=>`<button class="chip" data-arf="${r}" aria-pressed="${AV.r===r}" style="--rc:var(--${r||"mute"})">${r?`<i></i>${RN[r]}`:"Toutes"}</button>`).join("")}</div>
+ ${AV.tab==="hist"?histView():`<div class="filters">${["","C","N","R","E","L"].map(r=>`<button class="chip" data-arf="${r}" aria-pressed="${AV.r===r}" style="--rc:var(--${r||"mute"})">${r?`<i></i>${RN[r]}`:"Toutes"}</button>`).join("")}</div>
  <div class="afs${AV.open?" open":""}"><label class="af aq"><span>Rechercher</span><input id="aq" type="search" data-af="q" value="${esc(AV.q)}" placeholder="Gare, ligne, dépt…" autocomplete="off"></label><button class="aft" data-aft aria-expanded="${!!AV.open}">Filtres${[AV.k,AV.o,AV.f,AV.reg,AV.dep].filter(Boolean).length?` · ${[AV.k,AV.o,AV.f,AV.reg,AV.dep].filter(Boolean).length}`:""}${AV.so!=="end"?" · tri":""} <span aria-hidden="true">${AV.open?"▲":"▼"}</span></button>
  ${sel("o","Ma collection",[["","Toutes les cartes"],["no",`Je ne l'ai pas${nNew?` (${nNew})`:""}`],["yes","Je l'ai déjà"]])}
  ${sel("k","Type",[["","Gares et lignes"],["gare","Gares"],["ligne","Lignes de train"],["tram","Lignes de tram"]])}
@@ -1342,11 +1360,20 @@ function auctions(){const box=$("#aucBox");if(!box)return;
  ${sel("reg","Région",[["","Toutes les régions"],...regs.map(r=>[r,REG[r]||r])])}
  ${sel("dep","Département",[["","Tous les départements"],...deps.map(d=>[d,(DEPNUM[d]?DEPNUM[d]+" · ":"")+d])])}
  ${sel("so","Trier par",[["end","Fin la plus proche"],["pa","Prix croissant"],["pd","Prix décroissant"],["rar","Rareté"]])}</div>
- <div class="ares"><span>${list.length} vente${list.length>1?"s":""}${nf?` sur ${base.length}`:""}</span>${nf?`<button class="lnk" data-areset>Effacer les filtres</button>`:""}</div>`;
- h+=list.length?`<div class="grid">${list.map(aucTile).join("")}</div>`:nf&&base.length?`<p class="note">Aucune vente ne correspond à ces filtres.</p>`:`<p class="note">${AV.tab==="live"?"Aucune vente en cours pour l'instant. Mets une de tes cartes en vente pour lancer le marché !":AV.tab==="sales"?"Tu n'as rien en vente.":"Tu n'as aucune offre en cours."}</p>`;
+ <div class="ares"><span>${list.length} vente${list.length>1?"s":""}${nf?` sur ${base.length}`:""}</span>${nf?`<button class="lnk" data-areset>Effacer les filtres</button>`:""}</div>`}`;
+ if(AV.tab!=="hist")h+=list.length?`<div class="grid">${list.map(aucTile).join("")}</div>`:nf&&base.length?`<p class="note">Aucune vente ne correspond à ces filtres.</p>`:`<p class="note">${AV.tab==="live"?"Aucune vente en cours pour l'instant. Mets une de tes cartes en vente pour lancer le marché !":AV.tab==="sales"?"Tu n'as rien en vente.":"Tu n'as aucune offre en cours."}</p>`;
  const fo=document.activeElement&&document.activeElement.id==="aq"?[document.activeElement.selectionStart,document.activeElement.selectionEnd]:null;
  box.innerHTML=h;if(fo){const i=$("#aq");i.focus();try{i.setSelectionRange(fo[0],fo[1])}catch(e){}}
- names(all.flatMap(a=>[a.seller,a.bidder])).then(()=>{document.querySelectorAll("[data-who]").forEach(e=>e.textContent=who(e.dataset.who))})}
+ names([...all.flatMap(a=>[a.seller,a.bidder]),...(S.mkt.hist||[]).map(x=>x.w)].filter(Boolean)).then(()=>{document.querySelectorAll("[data-who]").forEach(e=>e.textContent=who(e.dataset.who))})}
+const HR={win:["Gagnée","w"],lost:["Perdue","l"],sold:["Vendue","s"],unsold:["Invendue","u"]};
+function histView(){const H=S.mkt.hist||[],f=AV.hf||"",n=k=>H.filter(x=>x.r===k).length;
+ const won=H.filter(x=>x.r==="win"),sold=H.filter(x=>x.r==="sold");
+ const L=H.filter(x=>!f||(f==="me"?x.r==="win"||x.r==="lost":x.r===f||(f==="sold"&&x.r==="unsold")));
+ const d=t=>{const x=new Date(t);return x.toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" · "+x.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})};
+ return `<div class="hsum"><div><b>${won.length}</b><span>gagnée${won.length>1?"s":""}</span></div><div><b>${n("lost")}</b><span>perdue${n("lost")>1?"s":""}</span></div><div><b>${fmt(won.reduce((a,x)=>a+x.p,0))}</b><span>jetons dépensés</span></div><div><b>${fmt(sold.reduce((a,x)=>a+Math.floor(x.p*(1-FEE)),0))}</b><span>jetons gagnés en vendant</span></div></div>
+ <div class="filters">${[["","Tout"],["me","Mes offres"],["win",`Gagnées · ${n("win")}`],["lost",`Perdues · ${n("lost")}`],["sold",`Mes ventes · ${n("sold")+n("unsold")}`]].map(([k,l])=>`<button class="chip" data-ahf="${k}" aria-pressed="${f===k}">${l}</button>`).join("")}</div>
+ ${L.length?`<ul class="hist">${L.map(x=>{const c=C[x.c],[lab,cl]=HR[x.r]||["",""];return `<li class="h-${cl}"><button data-id="${esc(x.c)}" class="hc" style="--rc:var(--${c?c.rar:"mute"})" aria-label="Voir ${esc(cname(x.c))}"><i></i></button><div class="hn"><b>${x.q>1?`Lot ×${x.q} · `:""}${esc(cname(x.c))}</b><span>${c?RN[c.rar]+" · ":""}${d(x.t)}${x.w&&x.r!=="win"?` · ${x.r==="lost"?"remportée par":"acheteur :"} <span data-who="${x.w}">${esc(who(x.w))}</span>`:""}</span></div><div class="hp">${x.p?`<i class="coin"></i> ${fmt(x.p)}`:""}<span class="hr">${lab}</span></div></li>`}).join("")}</ul>`:`<p class="note">${H.length?"Rien dans cette catégorie.":"Tes enchères terminées apparaîtront ici : gagnées, perdues, et tes ventes."}</p>`}
+ <p class="note">Historique enregistré à partir de cette mise à jour, sur les 100 dernières ventes.</p>`}
 function aucTile(a){const c=C[a.card],me=a.seller===ME,lead=a.bidder===ME,on=live(a);
  const st=a.house&&on&&!a.bidder?"Officielle":!on?(a.bidder?(lead?"Remportée":`Vendue ${fmt(a.bid)}`):"Sans offre"):me?"Ta vente":lead?"Tu mènes":S.mkt.bids[a.id]!==undefined?"Surenchéri":"";
  const nw=!own(c.id);
@@ -1709,7 +1736,7 @@ function badgeGap(){const b=document.body;if(innerWidth>820){b.classList.remove(
  gap=Math.min(gap,120);b.classList.toggle("nbgap",gap>0);document.documentElement.style.setProperty("--nbgap",gap+"px")}
 setInterval(badgeGap,1500);addEventListener("resize",badgeGap);setTimeout(badgeGap,600);
 addEventListener("hashchange",()=>{if(cur()!=="carte"){MV={lv:"reg",dep:null};selId=null}window.scrollTo(0,0);render()});
-document.addEventListener("click",e=>{const t=e.target,a=t.closest("[data-mline],[data-tear],[data-skip],[data-next],[data-close],[data-again],[data-buy],[data-open],[data-prem],[data-wait],[data-collect],[data-daily],[data-cal],[data-calv],[data-choose],[data-pick],[data-place],[data-unplace],[data-sell],[data-map],[data-mclose],[data-open-card],[data-trade],[data-guichet],[data-reg],[data-region],[data-group],[data-cback],[data-rf],[data-ach],[data-atab],[data-arf],[data-areset],[data-aft],[data-asell],[data-asellc],[data-aopen],[data-acancel],[data-seen],[data-buyp],[data-pay],[data-unsub],[data-acct],[data-mz],[data-mlv],[data-mdep],[data-unlock],[data-wclaim],[data-goal],[data-goals],[data-lotw],[data-player],[data-ptab],[data-logout],[data-resend],[data-otheremail],.tc[data-id],.r[data-id],#map [data-id],#bRevDet,#bReset");
+document.addEventListener("click",e=>{const t=e.target,a=t.closest("[data-mline],[data-tear],[data-skip],[data-next],[data-close],[data-again],[data-buy],[data-open],[data-prem],[data-wait],[data-collect],[data-daily],[data-cal],[data-calv],[data-choose],[data-pick],[data-place],[data-unplace],[data-sell],[data-map],[data-mclose],[data-open-card],[data-trade],[data-guichet],[data-reg],[data-region],[data-group],[data-cback],[data-rf],[data-ach],[data-atab],[data-ahf],[data-arf],[data-areset],[data-aft],[data-asell],[data-asellc],[data-aopen],[data-acancel],[data-seen],[data-buyp],[data-pay],[data-unsub],[data-acct],[data-mz],[data-mlv],[data-mdep],[data-unlock],[data-wclaim],[data-goal],[data-goals],[data-lotw],[data-player],[data-ptab],[data-logout],[data-resend],[data-otheremail],.tc[data-id],.r[data-id],#map [data-id],#bRevDet,#bReset");
  if(!a){if(t.id==="modal")closeModal();return}
  const d=a.dataset;
  if(a.id==="bRevDet"){$("#revDet").hidden=!$("#revDet").hidden;return}
@@ -1739,7 +1766,7 @@ document.addEventListener("click",e=>{const t=e.target,a=t.closest("[data-mline]
  if(d.cback!==undefined){CV.lv=CV.lv==="list"?"region":"regions";collection();return}
  if(d.rf!==undefined){CV.r=d.rf;collection();return}
  if(d.ach){claimAch(d.ach);return}
- if(d.atab){AV.tab=d.atab;auctions();return}
+ if(d.ahf!==undefined){AV.hf=d.ahf;auctions();return}if(d.atab){AV.tab=d.atab;auctions();return}
  if(d.arf!==undefined){AV.r=d.arf;auctions();return}if(d.aft!==undefined){AV.open=!AV.open;auctions();return}if(d.areset!==undefined){Object.assign(AV,{r:"",k:"",o:"",f:"",reg:"",dep:"",q:""});auctions();return}
  if(d.asell!==undefined){sellPicker();return}
  if(d.asellc){sellModal(d.asellc);return}
