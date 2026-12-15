@@ -809,7 +809,7 @@ function norm(){if(!S||!S.col)S=fresh();
 const F=fresh();for(const k in F)if(S[k]===undefined)S[k]=F[k];
 if(!S.open.length)S.open=["NAQ"];if(S.wag>MAXW)S.wag=MAXW;if(S.next-S.t>WAGMS)S.next=S.t+WAGMS;if(!S.goals)S.goals={}}norm();
 const refreshAct=()=>{ACT=ALL.filter(c=>S.open.includes(c.reg))};refreshAct();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=(cloud=true)=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{if(cloud&&ACCOUNT&&!save.t)save.t=setTimeout(()=>{save.t=0;cloudSave()},2000)}catch(e){}};
 const own=id=>S.col[id]||0;
 const placed=id=>S.slots.includes(id);
 const slotOpen=i=>!SLOTPRICE[i]||!!(S.unl&&S.unl[i]);
@@ -1344,8 +1344,21 @@ function sellModal(id){const c=C[id];
 const CFG=window.FERRO_CONFIG||{};let SB=null,EMAIL="";
 const rowToAuc=r=>({id:r.id,card:r.card,seller:r.house?"ferropolis":r.seller,house:r.house,start:r.start_price,bid:r.bid,bidder:r.bidder,bids:r.bids,ends:Date.parse(r.ends_at),sellerDone:r.seller_done,buyerDone:r.buyer_done});
 const finish=(aid,role)=>SB.rpc("finish_auction",{p_id:aid,p_role:role}).then(()=>{},()=>{});
-function cloudSave(force){if(!ACCOUNT||!SB)return;const js=JSON.stringify(S);if(!force&&js===LASTCLOUD)return;LASTCLOUD=js;
- SB.from("saves").upsert({user_id:ME,state:S,updated_at:new Date().toISOString()}).then(({error})=>{if(error)LASTCLOUD=""})}
+// Sauvegarde en ligne protégée : chaque sauvegarde porte un numéro de version (SREV).
+// Si un autre appareil ou onglet a sauvegardé entre-temps, on reprend sa partie au lieu de l'écraser.
+let SREV=null,SAVING=false,SAVEQ=false,LEGACY=false;
+async function cloudSave(force){if(!ACCOUNT||!SB)return true;const js=JSON.stringify(S);if(!force&&js===LASTCLOUD)return true;
+ if(SAVING){SAVEQ=true;return true}SAVING=true;let ok=true;
+ try{if(LEGACY||SREV===null){const {error}=await SB.from("saves").upsert({user_id:ME,state:S,updated_at:new Date().toISOString()});ok=!error;if(ok)LASTCLOUD=js}
+  else{const {data,error}=await SB.rpc("save_state",{p_state:S,p_base:SREV});
+   if(error){if(/save_state|function|schema cache/i.test(error.message||"")){LEGACY=true;SAVING=false;return cloudSave(true)}ok=false}
+   else if(data===-1||data==="-1"){SAVING=false;await adoptCloud("Ta partie a été mise à jour depuis un autre appareil ou un autre onglet.");return false}
+   else if(data!=null){SREV=+data;LASTCLOUD=js}}}catch(e){ok=false}
+ SAVING=false;if(SAVEQ){SAVEQ=false;cloudSave()}return ok}
+async function adoptCloud(msg){if(!SB||!ACCOUNT)return;const r=await SB.from("saves").select("state,rev").eq("user_id",ME).maybeSingle();if(r.error||!r.data||!r.data.state)return;
+ S=r.data.state;norm();daily();applyRegions();SREV=+r.data.rev||0;LASTCLOUD=JSON.stringify(S);save(false);if(REV_PACKSAFE())render();if(msg)toast(msg)}
+const REV_PACKSAFE=()=>!$("#pack").classList.contains("on");
+async function checkCloud(){if(!ACCOUNT||!SB||LEGACY||SREV===null||SAVING)return;const r=await SB.from("saves").select("rev").eq("user_id",ME).maybeSingle();if(!r.error&&r.data&&+r.data.rev>SREV)adoptCloud("Ta partie a été mise à jour depuis un autre appareil ou un autre onglet.")}
 const FLAPS=()=>`<div class="flaps" aria-hidden="true">${[..."FERROPOLIS"].map(c=>`<span>${c}</span>`).join("")}</div>`;
 function gate(mode,msg){const g=$("#gate");g.classList.add("on");
  if(mode==="wait"){g.innerHTML=`<div class="gbox">${FLAPS()}<p class="note" style="margin-top:18px">Connexion…</p></div>`;return}
@@ -1385,15 +1398,17 @@ async function afterLogin(user){if(afterLogin.uid===user.id)return;afterLogin.ui
  try{await Promise.all([loadProfiles(),loadConfig()]);
   if(!PROFILES[ME]){gate("signup");return}
   SB.from("profiles").update({seen_at:new Date().toISOString()}).eq("id",ME).then(()=>{});
-  const {data}=await SB.from("saves").select("state").eq("user_id",ME).maybeSingle();
-  if(data&&data.state){S=data.state;norm();daily();S.speed=1;LASTCLOUD=JSON.stringify(S)}applyRegions();save();
+  let rs=await SB.from("saves").select("state,rev").eq("user_id",ME).maybeSingle();
+  if(rs.error){LEGACY=true;rs=await SB.from("saves").select("state").eq("user_id",ME).maybeSingle()}
+  const data=rs.data;SREV=LEGACY?null:(data?(+data.rev||0):0);
+  if(data&&data.state){S=data.state;norm();daily();S.speed=1;LASTCLOUD=JSON.stringify(S)}applyRegions();save(false);
   startGame()}catch(e){gate("out","La connexion a échoué. Recharge la page pour réessayer.")}}
 async function signup(f){const p=f.elements.pseudo.value.trim().replace(/\s+/g," "),col=f.elements.col.value,err=$("#gerr");
  if(!/^[\p{L}\p{N} _.\-]{3,20}$/u.test(p)){err.textContent="Pseudo : 3 à 20 lettres, chiffres, espaces, points, tirets.";return}
  f.querySelector("button").disabled=true;
  const {error}=await SB.from("profiles").insert({id:ME,pseudo:p,color:col});
  if(error){f.querySelector("button").disabled=false;err.textContent=error.code==="23505"?"Ce pseudo est déjà pris.":"Le compte n'a pas pu être créé. Réessaie.";return}
- PROFILES[ME]={pseudo:p,color:col,since:Date.now()};PLAYERS++;ACCOUNT=true;S.speed=1;cloudSave(true);startGame();toast(`Bienvenue ${p} ! Tes premiers wagons t'attendent.`)}
+ PROFILES[ME]={pseudo:p,color:col,since:Date.now()};PLAYERS++;ACCOUNT=true;S.speed=1;if(SREV===null&&!LEGACY)SREV=0;cloudSave(true);startGame();toast(`Bienvenue ${p} ! Tes premiers wagons t'attendent.`)}
 function startGame(){ACCOUNT=true;$("#gate").classList.remove("on");acctPill();startMarket();socialStart();render()}
 async function repseudo(f){const p=f.elements.np.value.trim().replace(/\s+/g," ");const err=$("#gerr2");
  if(!/^[\p{L}\p{N} _.\-]{3,20}$/u.test(p)){err.textContent="Pseudo : 3 à 20 lettres, chiffres, espaces, points, tirets.";return}
@@ -1504,7 +1519,7 @@ async function loadSocial(){if(!SB||!ACCOUNT)return;loadSocial.t=Date.now();let 
   else{S.col[t.give_card]=(S.col[t.give_card]||0)+1;toast(`Échange ${data==="declined"?"refusé":"annulé"} : ${short(C[t.give_card])} revient dans ta collection.`)}changed=true}
  SOC.trades=SOC.trades.filter(t=>t.status==="pending");
  if(changed){save();await cloudSaveNow()}badge()}
-async function cloudSaveNow(){if(!ACCOUNT||!SB)return true;LASTCLOUD=JSON.stringify(S);const {error}=await SB.from("saves").upsert({user_id:ME,state:S,updated_at:new Date().toISOString()});if(error){LASTCLOUD="";return false}return true}
+async function cloudSaveNow(){if(!ACCOUNT||!SB)return true;for(let i=0;i<50&&SAVING;i++)await new Promise(r=>setTimeout(r,100));return cloudSave(true)}
 function badge(){const e=$("#pAcc");if(!e)return;const n=SOC?SOC.incoming.length+SOC.trades.filter(t=>t.to_id===ME&&t.status==="pending").length:0;
  let b=e.querySelector(".nb");if(!n){if(b)b.remove();return}if(!b){b=document.createElement("em");b.className="nb";e.appendChild(b)}b.textContent=n}
 function socialStart(){if(socialStart.on||!SB)return;socialStart.on=1;loadSocial().then(()=>{if(cur()==="profil")profil()});
@@ -1706,7 +1721,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();if($("#pack").c
 document.addEventListener("submit",e=>{const f=e.target;if(f.dataset.abid){e.preventDefault();placeBid(f.dataset.abid,+f.querySelector("input").value)}if(f.id==="signup"){e.preventDefault();signup(f)}if(f.id==="f-email"){e.preventDefault();emailStep(f)}if(f.id==="f-code"){e.preventDefault();codeStep(f)}if(f.id==="repseudo"){e.preventDefault();repseudo(f)}if(f.dataset.alist){e.preventDefault();listCard(f.dataset.alist,+f.elements.p.value,+f.elements.d.value)}});
 S.speed=1;
 render();setInterval(()=>{tick();header();const v=cur();if(v==="wagons"&&!$("#pack").classList.contains("on"))wagons();if(v==="accueil")chestRender();syncMkt();houseRun();document.querySelectorAll("[data-end]").forEach(e=>{const r=+e.dataset.end-Date.now();e.textContent=left(r);e.classList.toggle("hot",r>0&&r<H)});save()},1000);
-initMkt();navBadge();setInterval(()=>cloudSave(),15000);addEventListener("pagehide",()=>cloudSave());document.addEventListener("visibilitychange",()=>{if(document.hidden)cloudSave()});
+initMkt();navBadge();setInterval(()=>cloudSave(),10000);addEventListener("pagehide",()=>cloudSave());document.addEventListener("visibilitychange",()=>{if(document.hidden)cloudSave();else checkCloud()});addEventListener("focus",()=>checkCloud());
 }
 </script>
 </body>
