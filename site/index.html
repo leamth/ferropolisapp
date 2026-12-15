@@ -169,6 +169,18 @@ h2.sec small{font:700 13px var(--fb);color:var(--mute);text-transform:none}
 .cal h3{font-size:24px;margin:0;position:relative}.cal button{position:relative;margin-left:auto}
 .cal .ic{position:relative;width:52px;height:52px;border-radius:12px;background:#fff;color:var(--ink);display:grid;place-items:center;font:26px var(--fd);flex:none;border:2px solid var(--ink)}
 .cases{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.case{border:2px solid var(--ink);border-radius:12px;padding:10px 6px;text-align:center;background:#fff;font-size:12px}.case b{display:block;font:22px var(--fd)}.case.done{background:#e8f8ef;opacity:.7}.case.now{background:var(--yel)}
+.afs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 10px;margin:4px 0 8px}
+.af{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.af select,.af input{min-height:38px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:600 14px var(--fb);color:var(--ink);background:#fff;text-transform:none;letter-spacing:0;width:100%;box-sizing:border-box}
+.af.aq{grid-column:1/-1}
+.ares{display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:13px;color:var(--mute);margin:0 0 12px}
+.lnk{all:unset;cursor:pointer;color:var(--red);font-weight:700;text-decoration:underline}
+.aucc{all:unset;display:block;cursor:pointer;position:relative}
+.newb,.hasb{position:absolute;top:-7px;left:-5px;z-index:3;padding:3px 9px;border-radius:999px;font:800 11px/1.3 var(--fb);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 2px 0 var(--ink);border:2px solid var(--ink);transform:rotate(-6deg)}
+.newb{background:var(--yel);color:var(--ink)}
+.hasb{background:#fff;color:var(--mute);box-shadow:none;border:1px solid var(--line);transform:none;top:-7px;left:-5px;font-size:10px;letter-spacing:0;opacity:.9}
+.aft{display:none}
+@media (max-width:560px){.afs{grid-template-columns:1fr 1fr}.af select,.af input{font-size:16px}.afs .af.aq{grid-column:1}.aft{display:block;align-self:end;min-height:38px;border:1px solid var(--line);border-radius:10px;background:#fff;font:700 14px var(--fb);color:var(--ink)}.afs:not(.open) .af:not(.aq){display:none}}
 </style>
 <section class="view" id="v-accueil">
  <div class="carnet" id="carnet"></div>
@@ -1269,7 +1281,7 @@ function calModal(){openModal(`<h3 class="dis" style="font-size:28px;margin:0 0 
 
 const FEE=.05,MAXSALES=5,DURS=[["1h",H],["6h",6*H],["24h",DAY],["3 jours",3*DAY]];
 let PLAYERS=0,HOUSE=null,HOUSEBUSY=false;
-let DB=null,USR=null,ME=null,AUC={},MKT="wait",MKTCACHE=true,AV={tab:"live",r:""},NAMES={};
+let DB=null,USR=null,ME=null,AUC={},MKT="wait",MKTCACHE=true,AV={tab:"live",r:"",k:"",o:"",reg:"",dep:"",q:"",so:"end"},NAMES={};
 const cname=id=>C[id]?short(C[id]):"une carte";
 const minBid=a=>a.bidder?a.bid+Math.max(10,Math.ceil(a.bid*.05/10)*10):a.start;
 const left=ms=>{const s=Math.max(0,Math.floor(ms/1000));if(!s)return "Terminée";const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;return d?`${d} j ${h} h`:h?`${h} h ${String(m).padStart(2,"0")}`:`${m} min ${String(x).padStart(2,"0")} s`};
@@ -1299,6 +1311,9 @@ function acctModal(){const p=PROFILES[ME]||{};openModal(`<h3 class="dis" style="
  <div class="box" style="margin-top:14px">Pass Contrôleur : <b>${S.sub?"actif":"non abonné"}</b>${S.sub?"":` · <a href="#boutique" data-mclose>découvrir</a>`}</div>
  <form id="repseudo" class="acts" style="align-items:center"><label class="note" for="np">Changer de pseudo</label><input id="np" name="np" minlength="3" maxlength="20" value="${esc(p.pseudo||"")}" style="min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:15px var(--fb)"><button type="submit">Enregistrer</button></form><p class="gerr" id="gerr2" role="alert"></p>
  <p class="note">Ta partie est sauvegardée sur ton compte (${esc(EMAIL)}) et te suit d'un appareil à l'autre.</p><div class="acts"><button data-logout>Se déconnecter</button></div>`)}
+const fold=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const CDC={};function cDeps(c){if(CDC[c.id])return CDC[c.id];let d;if(c.kind==="gare")d=[c.dep];else if(c.type==="tram")d=["Gironde"];else d=[...new Set(c.gares.map(g=>C[g]&&C[g].dep).filter(Boolean))];return CDC[c.id]=d}
+function cRegs(c){if(c.kind==="gare"||c.type==="tram")return[c.reg];const r=[...new Set(c.gares.map(g=>C[g]&&C[g].reg).filter(Boolean))];return r.length?r:[c.reg]}
 function auctions(){const box=$("#aucBox");if(!box)return;
  const ib=(S.mkt.inbox||[]);const unseen=ib.filter(x=>!x.seen);
  let h=`<h2 class="sec" style="margin-top:6px">Enchères <small>${MKT==="on"?"en direct":MKT==="wait"?"connexion…":"hors ligne"}</small></h2>`;
@@ -1307,16 +1322,33 @@ function auctions(){const box=$("#aucBox");if(!box)return;
  if(unseen.length)h+=`<div class="box inbox"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${S.sub?"Dernières alertes":"Pendant ton absence"}</b><button data-seen>Marquer comme lu</button></div><ul>${unseen.slice(0,6).map(x=>`<li>${esc(x.m)}</li>`).join("")}</ul>${S.sub?"":`<p class="note" style="margin:6px 0 0">Avec le <a href="#boutique">Pass Contrôleur</a>, tu es alerté à l'instant où quelqu'un surenchérit.</p>`}</div>`;
  const all=Object.values(AUC);const mine=all.filter(a=>a.seller===ME),bids=all.filter(a=>S.mkt.bids[a.id]!==undefined);
  const lv=all.filter(a=>live(a)&&a.seller!==ME);
- const list=(AV.tab==="live"?lv:AV.tab==="sales"?mine:bids).filter(a=>!AV.r||C[a.card].rar===AV.r).sort((a,b)=>a.ends-b.ends);
+ const base=(AV.tab==="live"?lv:AV.tab==="sales"?mine:bids);
+ const regs=[...new Set(base.flatMap(a=>cRegs(C[a.card])))].sort((x,y)=>(REG[x]||x).localeCompare(REG[y]||y,"fr"));if(AV.reg&&!regs.includes(AV.reg))AV.reg="";
+ const deps=[...new Set(base.filter(a=>!AV.reg||cRegs(C[a.card]).includes(AV.reg)).flatMap(a=>cDeps(C[a.card])))].sort((x,y)=>x.localeCompare(y,"fr"));if(AV.dep&&!deps.includes(AV.dep))AV.dep="";
+ const q=fold(AV.q.trim());
+ const list=base.filter(a=>{const c=C[a.card];return(!AV.r||c.rar===AV.r)&&(!AV.k||(AV.k==="gare"?c.kind==="gare":AV.k==="tram"?c.type==="tram":c.kind==="ligne"&&c.type!=="tram"))&&(!AV.o||(AV.o==="no"?!own(c.id):!!own(c.id)))&&(!AV.reg||cRegs(c).includes(AV.reg))&&(!AV.dep||cDeps(c).includes(AV.dep))&&(!q||fold(c.name+" "+short(c)+" "+cDeps(c).join(" ")).includes(q))});
+ const pr=a=>a.bidder?a.bid:a.start,RO="LERNC";
+ list.sort(AV.so==="pa"?(a,b)=>pr(a)-pr(b):AV.so==="pd"?(a,b)=>pr(b)-pr(a):AV.so==="rar"?(a,b)=>RO.indexOf(C[a.card].rar)-RO.indexOf(C[b.card].rar)||a.ends-b.ends:(a,b)=>a.ends-b.ends);
+ const nf=[AV.r,AV.k,AV.o,AV.reg,AV.dep,AV.q.trim()].filter(Boolean).length,nNew=base.filter(a=>!own(a.card)).length;
+ const sel=(k,lab,opts)=>`<label class="af"><span>${lab}</span><select data-af="${k}">${opts.map(([v,t])=>`<option value="${esc(v)}"${AV[k]===v?" selected":""}>${esc(t)}</option>`).join("")}</select></label>`;
  h+=`<div class="filters" style="align-items:center"><button class="chip" data-atab="live" aria-pressed="${AV.tab==="live"}">En cours · ${lv.length}</button><button class="chip" data-atab="sales" aria-pressed="${AV.tab==="sales"}">Mes ventes · ${mine.length}</button><button class="chip" data-atab="bids" aria-pressed="${AV.tab==="bids"}">Mes offres · ${bids.length}</button>
  <button class="yel" data-asell style="margin-left:auto"${MKT==="on"?"":" disabled"}>Vendre une carte</button></div>
- <div class="filters">${["","C","N","R","E","L"].map(r=>`<button class="chip" data-arf="${r}" aria-pressed="${AV.r===r}" style="--rc:var(--${r||"mute"})">${r?`<i></i>${RN[r]}`:"Toutes"}</button>`).join("")}</div>`;
- h+=list.length?`<div class="grid">${list.map(aucTile).join("")}</div>`:`<p class="note">${AV.tab==="live"?"Aucune vente en cours pour l'instant. Mets une de tes cartes en vente pour lancer le marché !":AV.tab==="sales"?"Tu n'as rien en vente.":"Tu n'as aucune offre en cours."}</p>`;
- box.innerHTML=h;
+ <div class="filters">${["","C","N","R","E","L"].map(r=>`<button class="chip" data-arf="${r}" aria-pressed="${AV.r===r}" style="--rc:var(--${r||"mute"})">${r?`<i></i>${RN[r]}`:"Toutes"}</button>`).join("")}</div>
+ <div class="afs${AV.open?" open":""}"><label class="af aq"><span>Rechercher</span><input id="aq" type="search" data-af="q" value="${esc(AV.q)}" placeholder="Gare, ligne, dépt…" autocomplete="off"></label><button class="aft" data-aft aria-expanded="${!!AV.open}">Filtres${[AV.k,AV.o,AV.reg,AV.dep].filter(Boolean).length?` · ${[AV.k,AV.o,AV.reg,AV.dep].filter(Boolean).length}`:""}${AV.so!=="end"?" · tri":""} <span aria-hidden="true">${AV.open?"▲":"▼"}</span></button>
+ ${sel("o","Ma collection",[["","Toutes les cartes"],["no",`Je ne l'ai pas${nNew?` (${nNew})`:""}`],["yes","Je l'ai déjà"]])}
+ ${sel("k","Type",[["","Gares et lignes"],["gare","Gares"],["ligne","Lignes de train"],["tram","Lignes de tram"]])}
+ ${sel("reg","Région",[["","Toutes les régions"],...regs.map(r=>[r,REG[r]||r])])}
+ ${sel("dep","Département",[["","Tous les départements"],...deps.map(d=>[d,(DEPNUM[d]?DEPNUM[d]+" · ":"")+d])])}
+ ${sel("so","Trier par",[["end","Fin la plus proche"],["pa","Prix croissant"],["pd","Prix décroissant"],["rar","Rareté"]])}</div>
+ <div class="ares"><span>${list.length} vente${list.length>1?"s":""}${nf?` sur ${base.length}`:""}</span>${nf?`<button class="lnk" data-areset>Effacer les filtres</button>`:""}</div>`;
+ h+=list.length?`<div class="grid">${list.map(aucTile).join("")}</div>`:nf&&base.length?`<p class="note">Aucune vente ne correspond à ces filtres.</p>`:`<p class="note">${AV.tab==="live"?"Aucune vente en cours pour l'instant. Mets une de tes cartes en vente pour lancer le marché !":AV.tab==="sales"?"Tu n'as rien en vente.":"Tu n'as aucune offre en cours."}</p>`;
+ const fo=document.activeElement&&document.activeElement.id==="aq"?[document.activeElement.selectionStart,document.activeElement.selectionEnd]:null;
+ box.innerHTML=h;if(fo){const i=$("#aq");i.focus();try{i.setSelectionRange(fo[0],fo[1])}catch(e){}}
  names(all.flatMap(a=>[a.seller,a.bidder])).then(()=>{document.querySelectorAll("[data-who]").forEach(e=>e.textContent=who(e.dataset.who))})}
 function aucTile(a){const c=C[a.card],me=a.seller===ME,lead=a.bidder===ME,on=live(a);
  const st=a.house&&on&&!a.bidder?"Officielle":!on?(a.bidder?(lead?"Remportée":`Vendue ${fmt(a.bid)}`):"Sans offre"):me?"Ta vente":lead?"Tu mènes":S.mkt.bids[a.id]!==undefined?"Surenchéri":"";
- return `<div class="auc"><button data-aopen="${a.id}" style="all:unset;display:block;cursor:pointer" aria-label="Voir la vente de ${esc(short(c))}">${cardHTML(c,{force:1,noclick:1,count:0})}</button>
+ const nw=!own(c.id);
+ return `<div class="auc"><button data-aopen="${a.id}" class="aucc" aria-label="Voir la vente de ${esc(short(c))}${nw?", carte que tu n'as pas encore":`, tu en as ${own(c.id)}`}">${cardHTML(c,{force:1,noclick:1,count:0})}${nw?`<span class="newb" aria-hidden="true">★ Nouveau</span>`:`<span class="hasb" aria-hidden="true">✓ ×${own(c.id)}</span>`}</button>
  <div class="am"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px"><span class="pr"><i class="coin"></i> ${fmt(a.bidder?a.bid:a.start)}</span><span class="cd${on&&a.ends-Date.now()<H?" hot":""}" data-end="${a.ends}">${left(a.ends-Date.now())}</span></div>
  <div class="note">${a.bidder?`${a.bids||1} offre${(a.bids||1)>1?"s":""} · <span data-who="${a.bidder}">${esc(who(a.bidder))}</span>`:"Mise de départ"}</div>
  ${st?`<span class="tag${lead||st==="Remportée"?" ok":st==="Surenchéri"?" ko":st==="Officielle"?" off":""}">${st}</span>`:""}</div></div>`}
@@ -1638,6 +1670,8 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-sx]");if(a
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches&&e.target.matches(".frw.fr"))sx(e.target)});
 document.addEventListener("input",e=>{if(e.target.id==="rsin"){const b=$("[data-sx=resetgo]");if(b)b.disabled=e.target.value.trim().toUpperCase()!=="RECOMMENCER"}if(e.target.id==="fq"){FQ=e.target.value;favList(e.target.dataset.k)}if(e.target.id==="tq"){FQ=e.target.value;trRender()}});
 document.addEventListener("change",e=>{if(e.target.id==="avfile")uploadAvatar(e.target.files[0])});
+document.addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.af;if(k==="q"){AV.q=e.target.value;auctions()}});
+document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.af;if(k&&k!=="q"){AV[k]=e.target.value;if(k==="reg")AV.dep="";auctions()}});
 document.addEventListener("submit",async e=>{if(e.target.id!=="addf")return;e.preventDefault();const i=e.target.elements.ps,v=i.value.trim();if(v.length<3)return toast("Entre le pseudo de ton ami.");
  const btn=e.target.querySelector("button");btn.disabled=true;const {data}=await SB.rpc("friend_request",{p_pseudo:v});btn.disabled=false;friendMsg(data);if(data==="envoyee"||data==="acceptee")i.value="";await loadSocial();profil()});
 
@@ -1667,7 +1701,7 @@ function badgeGap(){const b=document.body;if(innerWidth>820){b.classList.remove(
  gap=Math.min(gap,120);b.classList.toggle("nbgap",gap>0);document.documentElement.style.setProperty("--nbgap",gap+"px")}
 setInterval(badgeGap,1500);addEventListener("resize",badgeGap);setTimeout(badgeGap,600);
 addEventListener("hashchange",()=>{if(cur()!=="carte"){MV={lv:"reg",dep:null};selId=null}window.scrollTo(0,0);render()});
-document.addEventListener("click",e=>{const t=e.target,a=t.closest("[data-mline],[data-tear],[data-skip],[data-next],[data-close],[data-again],[data-buy],[data-open],[data-prem],[data-wait],[data-collect],[data-daily],[data-cal],[data-calv],[data-choose],[data-pick],[data-place],[data-unplace],[data-sell],[data-map],[data-mclose],[data-open-card],[data-trade],[data-guichet],[data-reg],[data-region],[data-group],[data-cback],[data-rf],[data-ach],[data-atab],[data-arf],[data-asell],[data-asellc],[data-aopen],[data-acancel],[data-seen],[data-buyp],[data-pay],[data-unsub],[data-acct],[data-mz],[data-mlv],[data-mdep],[data-unlock],[data-wclaim],[data-goal],[data-goals],[data-lotw],[data-player],[data-ptab],[data-logout],[data-resend],[data-otheremail],.tc[data-id],.r[data-id],#map [data-id],#bRevDet,#bReset");
+document.addEventListener("click",e=>{const t=e.target,a=t.closest("[data-mline],[data-tear],[data-skip],[data-next],[data-close],[data-again],[data-buy],[data-open],[data-prem],[data-wait],[data-collect],[data-daily],[data-cal],[data-calv],[data-choose],[data-pick],[data-place],[data-unplace],[data-sell],[data-map],[data-mclose],[data-open-card],[data-trade],[data-guichet],[data-reg],[data-region],[data-group],[data-cback],[data-rf],[data-ach],[data-atab],[data-arf],[data-areset],[data-aft],[data-asell],[data-asellc],[data-aopen],[data-acancel],[data-seen],[data-buyp],[data-pay],[data-unsub],[data-acct],[data-mz],[data-mlv],[data-mdep],[data-unlock],[data-wclaim],[data-goal],[data-goals],[data-lotw],[data-player],[data-ptab],[data-logout],[data-resend],[data-otheremail],.tc[data-id],.r[data-id],#map [data-id],#bRevDet,#bReset");
  if(!a){if(t.id==="modal")closeModal();return}
  const d=a.dataset;
  if(a.id==="bRevDet"){$("#revDet").hidden=!$("#revDet").hidden;return}
@@ -1698,7 +1732,7 @@ document.addEventListener("click",e=>{const t=e.target,a=t.closest("[data-mline]
  if(d.rf!==undefined){CV.r=d.rf;collection();return}
  if(d.ach){claimAch(d.ach);return}
  if(d.atab){AV.tab=d.atab;auctions();return}
- if(d.arf!==undefined){AV.r=d.arf;auctions();return}
+ if(d.arf!==undefined){AV.r=d.arf;auctions();return}if(d.aft!==undefined){AV.open=!AV.open;auctions();return}if(d.areset!==undefined){Object.assign(AV,{r:"",k:"",o:"",reg:"",dep:"",q:""});auctions();return}
  if(d.asell!==undefined){sellPicker();return}
  if(d.asellc){sellModal(d.asellc);return}
  if(d.aopen){aucModal(d.aopen);return}
