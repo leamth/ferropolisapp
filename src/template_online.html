@@ -315,6 +315,7 @@ h2.sec small{font:700 13px var(--fb);color:var(--mute);text-transform:none}
 <script>
 /*DATA*/
 /*PHOTOS*/
+function phSrc(id){const p=PH[id];return p&&p[3]&&/^https:\/\/upload\.wikimedia\.org\//.test(p[3])?p[3]:`photos/${id.replace(":","_")}.webp`}
 </script>
 <style id="theme">
 /* ===== Charte « Quai & tableau des départs » ===== */
@@ -862,7 +863,7 @@ function boosterSVG(prem){const g=ACT.filter(c=>c.kind==="gare"&&PH[c.id]&&"LE".
  <g clip-path="url(#bgAll)"><rect x="0" y="406" width="300" height="34" fill="#000" opacity=".25"/>${Array.from({length:30},(_,i)=>`<rect x="${i*10+4}" y="408" width="2" height="22" fill="#fff" opacity=".12"/>`).join("")}
  <rect x="256" y="44" width="30" height="362" fill="${side}"/><text transform="translate(271 225) rotate(90)" text-anchor="middle" dominant-baseline="central" font-family="Space Mono,monospace" font-weight="700" font-size="16" letter-spacing="5" dx="2.5" fill="${prem?"#ffb000":"#0d2233"}">${prem?"PREMIUM":"STANDARD"}</text>
  ${flap(L,62)}${flap(M,96)}
- ${art?`<g clip-path="url(#bgArt)"><image href="photos/${art.id.replace(":","_")}.webp" x="38" y="140" width="180" height="110" preserveAspectRatio="xMidYMid slice"/></g>`:`<path d="M38 250V176Q38 140 74 140H182Q218 140 218 176V250Z" fill="#0b2233"/>`}
+ ${art?`<g clip-path="url(#bgArt)"><image href="${phSrc(art.id)}" x="38" y="140" width="180" height="110" preserveAspectRatio="xMidYMid slice"/></g>`:`<path d="M38 250V176Q38 140 74 140H182Q218 140 218 176V250Z" fill="#0b2233"/>`}
  <path d="M38 250V176Q38 140 74 140H182Q218 140 218 176V250Z" fill="none" stroke="${prem?"#fff3c4":"#ffb000"}" stroke-width="4"/>
  <rect x="0" y="262" width="256" height="7" fill="var(--yel)"/><rect x="0" y="272" width="256" height="18" fill="${band}"/>
  <text x="128" y="322" text-anchor="middle" font-family="Space Grotesk,var(--fd),sans-serif" font-weight="800" font-size="30" fill="${ink}">${prem?"Wagon premium":"Wagon standard"}</text>
@@ -937,7 +938,7 @@ const nameK=s=>{const L=s.length;return L<=6?18:L<=9?15:L<=12?12.5:L<=16?10.5:L<
 function lineProg(c){const g=c.gares.filter(x=>own(x)).length,t=c.gares.length;return g>=t?`<span class="lpg ok">✓ Ligne complète</span>`:`<span class="lpg"><i style="width:${100*g/t}%"></i><b>${g}/${t} gares</b></span>`}
 function cardHTML(c,o={}){const n=own(c.id),miss=!n&&!o.force;
  if(miss)return `<button class="tc mys" aria-label="Carte ${RN[c.rar]} encore inconnue"><span class="face"><span class="hd"><span>${c.kind==="gare"?"Gare":c.type==="tram"?"Tram":"Ligne"}</span><span class="rt">${RN[c.rar]}</span></span><span class="ph"><span class="q">?</span></span><span class="nm" style="--k:12">À découvrir</span><span class="dp">&nbsp;</span><span class="perf"></span><span class="st"><span><i>${c.kind==="gare"?"VOY./AN":"GARES"}</i><b>?</b></span><span><i>REVENU/J</i><b>?</b></span><span><i>COTE</i><b>?</b></span></span></span></button>`;
- const nm=short(c);const img=PH[c.id]?`<img src="photos/${c.id.replace(":","_")}.webp" alt="" loading="lazy" decoding="async">`:"";
+ const nm=short(c);const img=PH[c.id]?`<img src="${phSrc(c.id)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:"";
  const s1=c.kind==="gare"?["VOY./AN",fq(c.m)]:c.type==="tram"?["STATIONS",c.stations.length]:["GARES",c.gares.length];
  const sub=c.kind==="gare"?c.dep:c.type==="tram"?"Tramway · Bordeaux":TYPE[c.type];
  const cnt=o.count!=null?o.count:n;
@@ -1075,7 +1076,7 @@ function wagons(){tick();const left=Math.max(0,S.next-S.t)/S.speed,mm=String(Mat
 
 // --- collection ---
 let CV={lv:"regions",key:null,q:"",r:"",o:""};
-const imgOf=id=>PH[id]?`<img src="photos/${id.replace(":","_")}.webp" alt="" loading="lazy">`:"";
+const imgOf=id=>PH[id]?`<img src="${phSrc(id)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:"";
 function colGroups(){const deps=[...new Set(ACT.filter(c=>c.kind==="gare").map(c=>c.dep))].sort((a,b)=>(DEPNUM[a]||99)-(DEPNUM[b]||99));
  return [["all","Toutes les cartes","★",ACT],["lignes","Lignes ferroviaires","≡",ACT.filter(c=>c.kind==="ligne"&&c.type!=="tram")],["tram","Trams de Bordeaux","T",ACT.filter(c=>c.type==="tram")],...deps.map(d=>["d:"+d,d,DEPNUM[d]||"",ACT.filter(c=>c.kind==="gare"&&c.dep===d)])]}
 function collection(){const el=$("#colMain");const pct=a=>a.length?a.filter(c=>own(c.id)).length/a.length:0;
@@ -1474,7 +1475,7 @@ function header(){$("#pWag").textContent=S.wag+(S.prem?` +${S.prem}★`:"");$("#
 let SOC=null,TR=null,FQ="";
 const AVBASE=()=>(((window.FERRO_CONFIG||{}).url)||"").replace(/\/$/,"")+"/storage/v1/object/public/avatars/";
 function avSrc(a){if(!a||typeof a!=="string")return "";
- if(a.startsWith("card:")){const id=a.slice(5);return C[id]&&PH[id]?`photos/${id.replace(":","_")}.webp`:""}
+ if(a.startsWith("card:")){const id=a.slice(5);return C[id]&&PH[id]?phSrc(id):""}
  if(a.startsWith(AVBASE())&&/^[\w\-.:\/?=]+$/.test(a))return (window.__AVMAP&&(window.__AVMAP[a]||window.__AVMAP[a.split("?")[0]]))||a;return ""}
 const okColor=c=>/^#[0-9a-f]{6}$/i.test(c||"")?c:"#ffb000";
 function avHTML(p,cls=""){p=p||{};const s=avSrc(p.avatar);
