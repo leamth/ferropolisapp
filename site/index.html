@@ -174,8 +174,6 @@ h2.sec small{font:700 13px var(--fb);color:var(--mute);text-transform:none}
  <div class="carnet" id="carnet"></div>
  <div class="hwrap"><div class="box week" id="week"></div><div id="lotwBox"></div></div>
  <div class="chest" id="chest"></div>
- <h2 class="sec">Mes emplacements <small id="slotCount"></small></h2>
- <div class="slots" id="slots"></div>
  <div class="box" style="margin-top:22px"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0;font-size:22px">Mon revenu</h3><button id="bRevDet" style="min-height:32px;font-size:12px">Détail</button></div><div class="big" id="revBig"></div><div id="revDet" hidden></div></div>
  <div class="box" style="margin-top:16px"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0;font-size:22px">Mes rôles</h3><a href="#regles" class="note">5, 8 et 12 exemplaires</a></div><div class="roles" id="roles"></div></div>
  <h2 class="sec">Mon explorateur</h2>
@@ -202,6 +200,8 @@ h2.sec small{font:700 13px var(--fb);color:var(--mute);text-transform:none}
  </div>
  <div class="wbox" id="wBox"></div>
  <div class="prem" id="wPrem"></div>
+ <h2 class="sec">Mes emplacements <small id="slotCount"></small></h2>
+ <div class="slots" id="slots"></div>
  <h2 class="sec">Tes dernières cartes</h2>
  <div class="grid" id="lastGrid"></div>
 </section>
@@ -1032,12 +1032,13 @@ function billetHTML(){const D=S.day,pos=bilPos(),done=dDone(),st=stamped(),rw=CA
  <div class="bs"><div class="bk">Série</div><div class="bn">${st?S.cal.n:streak()} <small>j</small></div><div class="bdots">${dots}</div>
  ${st?`<div class="bok">✓ Composté<small>Demain : ${rtxt(nx)}</small></div>`:`<button class="yel bcb" data-daily ${done?"":"disabled"}>Composter<small>${rtxt(rw)}</small></button>`}
  ${st?`<span class="stamp">COMPOSTÉ</span>`:""}</div></div>`}
+let SLOTSH="";function slotsRender(){$("#slotCount").textContent=`${S.slots.filter(Boolean).length} / ${SLOTR.filter((_,i)=>slotOpen(i)).length}`;
+ let k=0;const sh=SLOTROWS.map(([r,n])=>{const idx=Array.from({length:n},()=>k++);const have=ACT.some(c=>c.rar===r&&own(c.id)&&!placed(c.id));
+  return `<div class="srow" style="--rc:var(--${r})"><div class="srh"><span><i></i>${n>1?RNP[r]:RN[r]}</span><small>${idx.filter(i=>S.slots[i]).length} / ${idx.filter(i=>slotOpen(i)).length}</small></div><div class="sgrid">${idx.map(i=>{const id=S.slots[i];if(!slotOpen(i))return `<div><button class="slot lock" data-unlock="${i}" aria-label="Débloquer cet emplacement ${RN[r]} pour ${fmt(SLOTPRICE[i])} jetons"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><b>${fk(SLOTPRICE[i])} <i class="coin"></i></b>Débloquer</span></button></div>`;return id&&C[id]?`<div>${cardHTML(C[id])}<div class="rev">+${fmt(slotRev(C[id]))} <i class="coin"></i> /j</div></div>`:`<div><button class="slot${have?"":" off"}" data-choose="${i}" aria-label="Poser une carte ${RN[r]}"><span><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><br>${have?"Poser":"Aucune carte"}</span></button></div>`}).join("")}</div></div>`}).join("");if(sh!==SLOTSH){SLOTSH=sh;$("#slots").innerHTML=sh}}
 function home(){tick();
  $("#carnet").innerHTML=billetHTML();
  chestRender();$("#week").innerHTML=weekHTML();$("#lotwBox").innerHTML=lotwHTML();
- $("#slotCount").textContent=`${S.slots.filter(Boolean).length} / ${SLOTR.filter((_,i)=>slotOpen(i)).length}`;
- let k=0;$("#slots").innerHTML=SLOTROWS.map(([r,n])=>{const idx=Array.from({length:n},()=>k++);const have=ACT.some(c=>c.rar===r&&own(c.id)&&!placed(c.id));
-  return `<div class="srow" style="--rc:var(--${r})"><div class="srh"><span><i></i>${n>1?RNP[r]:RN[r]}</span><small>${idx.filter(i=>S.slots[i]).length} / ${idx.filter(i=>slotOpen(i)).length}</small></div><div class="sgrid">${idx.map(i=>{const id=S.slots[i];if(!slotOpen(i))return `<div><button class="slot lock" data-unlock="${i}" aria-label="Débloquer cet emplacement ${RN[r]} pour ${fmt(SLOTPRICE[i])} jetons"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><b>${fk(SLOTPRICE[i])} <i class="coin"></i></b>Débloquer</span></button></div>`;return id&&C[id]?`<div>${cardHTML(C[id])}<div class="rev">+${fmt(slotRev(C[id]))} <i class="coin"></i> /j</div></div>`:`<div><button class="slot${have?"":" off"}" data-choose="${i}" aria-label="Poser une carte ${RN[r]}"><span><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><br>${have?"Poser":"Aucune carte"}</span></button></div>`}).join("")}</div></div>`}).join("");
+ slotsRender();
  const used=S.slots.filter(id=>id&&C[id]);
  $("#revBig").innerHTML=`+${fmt(rate())} <i class="coin" style="width:30px;height:30px"></i> <span style="font:600 15px var(--fb);color:var(--ink)">/ jour</span>`;
  $("#revDet").innerHTML=used.length?`<table class="t"><tr><th>Carte</th><th>Exemplaires</th><th>Rôle</th><th class="n">Par jour</th></tr>${used.map(id=>{const c=C[id];return `<tr><td>${esc(short(c))}</td><td>×${own(id)}</td><td>${role(c)[0]||"—"}</td><td class="n">+${fmt(slotRev(c))}</td></tr>`}).join("")}</table><p class="note">Revenu d'une carte = revenu de base × exemplaires × rôle × bonus (patrimoine +25 %, réseau complet ×1,5, explorateur +${explo()} %).</p>`:`<p class="note">Aucune carte posée pour l'instant.</p>`;
@@ -1071,7 +1072,7 @@ function miniWagon(gold){return `<svg class="pw" viewBox="0 0 176 172" aria-hidd
 // ne réécrit un bloc que si son contenu change (évite que les cartes « sautent »)
 function setHTML(el,h){if(el&&el._h!==h){el.innerHTML=h;el._h=h}}
 // --- wagons ---
-function wagons(){tick();const left=Math.max(0,S.next-S.t)/S.speed,mm=String(Math.floor(left/60e3)).padStart(2,"0"),ss=String(Math.floor(left/1e3)%60).padStart(2,"0");
+function wagons(){tick();slotsRender();const left=Math.max(0,S.next-S.t)/S.speed,mm=String(Math.floor(left/60e3)).padStart(2,"0"),ss=String(Math.floor(left/1e3)%60).padStart(2,"0");
  const tr=$("#train");if(tr.dataset.k!==S.wag+"/"+MAXW&&!tr.querySelector(".go")){tr.innerHTML=trainHTML();tr.dataset.k=S.wag+"/"+MAXW}$("#wCnt").innerHTML=`${S.wag} <small>/ ${MAXW} wagons</small>`;
  $("#wNext").textContent=S.wag>=MAXW?"Réserve pleine : ouvre un wagon pour relancer le compteur.":`Prochain wagon dans ${mm}:${ss}`;
  setHTML($("#wBox"),S.wag>0?`<button class="yel" data-open style="min-height:54px;font-size:22px;padding:0 36px">Ouvrir un wagon</button>`:`<div class="box"><b>Plus de wagon gratuit en réserve</b><p class="note" style="margin:6px 0 0">Le prochain arrive dans ${mm}:${ss}. Pas envie d'attendre ? Tu as ${fmt(S.sil)} jetons.</p><div class="row"><button class="yel" data-buy ${S.sil<BUY?"disabled":""}>Ouvrir · ${fmt(BUY)} <i class="coin"></i></button><button data-wait>Attendre</button></div></div>`);
