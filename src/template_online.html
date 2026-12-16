@@ -1413,7 +1413,7 @@ function calModal(){openModal(`<h3 class="dis" style="font-size:28px;margin:0 0 
 
 const FEE=.05,MAXSALES=5,DURS=[["1h",H],["6h",6*H],["24h",DAY],["3 jours",3*DAY]];
 let PLAYERS=0,HOUSE=null,HOUSEBUSY=false;
-let DB=null,USR=null,ME=null,AUC={},MKT="wait",MKTCACHE=true,AV={tab:"live",r:"",k:"",o:"",reg:"",dep:"",q:"",so:"end",f:""},NAMES={};
+let DB=null,USR=null,ME=null,AUC={},MKT="wait",MKTCACHE=true,AV={tab:"live",r:"",k:"",o:"",reg:"",dep:"",q:"",so:"end",f:"",v:""},NAMES={};
 const cname=id=>C[id]?short(C[id]):"une carte",qn=(a)=>Math.max(1,(a&&a.qty)||1),lotName=(id,q)=>q>1?`le lot de ${q} ${cname(id)}`:cname(id),saleOf=v=>Array.isArray(v)?v:[v,1];
 const minBid=a=>a.bidder?a.bid+Math.max(10,Math.ceil(a.bid*.05/10)*10):a.start;
 const left=ms=>{const s=Math.max(0,Math.floor(ms/1000));if(!s)return "Terminée";const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;return d?`${d} j ${h} h`:h?`${h} h ${String(m).padStart(2,"0")}`:`${m} min ${String(x).padStart(2,"0")} s`};
@@ -1469,17 +1469,18 @@ function auctions(){const box=$("#aucBox");if(!box)return;
  const regs=[...new Set(base.flatMap(a=>cRegs(C[a.card])))].sort((x,y)=>(REG[x]||x).localeCompare(REG[y]||y,"fr"));if(AV.reg&&!regs.includes(AV.reg))AV.reg="";
  const deps=[...new Set(base.filter(a=>!AV.reg||cRegs(C[a.card]).includes(AV.reg)).flatMap(a=>cDeps(C[a.card])))].sort((x,y)=>x.localeCompare(y,"fr"));if(AV.dep&&!deps.includes(AV.dep))AV.dep="";
  const q=fold(AV.q.trim());
- const list=base.filter(a=>{const c=C[a.card];return(!AV.r||c.rar===AV.r)&&(!AV.k||(AV.k==="gare"?c.kind==="gare":AV.k==="tram"?c.type==="tram":c.kind==="ligne"&&c.type!=="tram"))&&(!AV.f||(AV.f==="lot"?qn(a)>1:qn(a)===1))&&(!AV.o||(AV.o==="no"?!own(c.id):AV.o==="slot"?placed(c.id):!!own(c.id)))&&(!AV.reg||cRegs(c).includes(AV.reg))&&(!AV.dep||cDeps(c).includes(AV.dep))&&(!q||fold(c.name+" "+short(c)+" "+cDeps(c).join(" ")).includes(q))});
+ const list=base.filter(a=>{const c=C[a.card];return(!AV.r||c.rar===AV.r)&&(!AV.k||(AV.k==="gare"?c.kind==="gare":AV.k==="tram"?c.type==="tram":c.kind==="ligne"&&c.type!=="tram"))&&(!AV.f||(AV.f==="lot"?qn(a)>1:qn(a)===1))&&(!AV.v||(AV.v==="house"?!!a.house:!a.house))&&(!AV.o||(AV.o==="no"?!own(c.id):AV.o==="slot"?placed(c.id):!!own(c.id)))&&(!AV.reg||cRegs(c).includes(AV.reg))&&(!AV.dep||cDeps(c).includes(AV.dep))&&(!q||fold(c.name+" "+short(c)+" "+cDeps(c).join(" ")).includes(q))});
  const pr=a=>a.bidder?a.bid:a.start,RO="LERNC";
  list.sort(AV.so==="pa"?(a,b)=>pr(a)-pr(b):AV.so==="pd"?(a,b)=>pr(b)-pr(a):AV.so==="rar"?(a,b)=>RO.indexOf(C[a.card].rar)-RO.indexOf(C[b.card].rar)||a.ends-b.ends:(a,b)=>a.ends-b.ends);
- const nf=[AV.r,AV.k,AV.o,AV.f,AV.reg,AV.dep,AV.q.trim()].filter(Boolean).length,nNew=base.filter(a=>!own(a.card)).length;
+ const nf=[AV.r,AV.k,AV.o,AV.f,AV.v,AV.reg,AV.dep,AV.q.trim()].filter(Boolean).length,nNew=base.filter(a=>!own(a.card)).length;
  const sel=(k,lab,opts)=>`<label class="af"><span>${lab}</span><select data-af="${k}">${opts.map(([v,t])=>`<option value="${esc(v)}"${AV[k]===v?" selected":""}>${esc(t)}</option>`).join("")}</select></label>`;
  h+=`<div class="filters" style="align-items:center"><button class="chip" data-atab="live" aria-pressed="${AV.tab==="live"}">En cours · ${lv.length}</button><button class="chip" data-atab="sales" aria-pressed="${AV.tab==="sales"}">Mes ventes · ${mine.length}</button><button class="chip" data-atab="bids" aria-pressed="${AV.tab==="bids"}">Mes offres · ${bids.length}</button><button class="chip" data-atab="hist" aria-pressed="${AV.tab==="hist"}">Historique${(S.mkt.hist||[]).length?` · ${(S.mkt.hist||[]).length}`:""}</button>
  <button class="yel" data-asell style="margin-left:auto"${MKT==="on"?"":" disabled"}>Vendre une carte</button></div>
  ${AV.tab==="hist"?histView():`<div class="filters">${["","C","N","R","E","L"].map(r=>`<button class="chip" data-arf="${r}" aria-pressed="${AV.r===r}" style="--rc:var(--${r||"mute"})">${r?`<i></i>${RN[r]}`:"Toutes"}</button>`).join("")}</div>
- <div class="afs${AV.open?" open":""}"><label class="af aq"><span>Rechercher</span><input id="aq" type="search" data-af="q" value="${esc(AV.q)}" placeholder="Gare, ligne, dépt…" autocomplete="off"></label><button class="aft" data-aft aria-expanded="${!!AV.open}">Filtres${[AV.k,AV.o,AV.f,AV.reg,AV.dep].filter(Boolean).length?` · ${[AV.k,AV.o,AV.f,AV.reg,AV.dep].filter(Boolean).length}`:""}${AV.so!=="end"?" · tri":""} <span aria-hidden="true">${AV.open?"▲":"▼"}</span></button>
+ <div class="afs${AV.open?" open":""}"><label class="af aq"><span>Rechercher</span><input id="aq" type="search" data-af="q" value="${esc(AV.q)}" placeholder="Gare, ligne, dépt…" autocomplete="off"></label><button class="aft" data-aft aria-expanded="${!!AV.open}">Filtres${[AV.k,AV.o,AV.f,AV.v,AV.reg,AV.dep].filter(Boolean).length?` · ${[AV.k,AV.o,AV.f,AV.v,AV.reg,AV.dep].filter(Boolean).length}`:""}${AV.so!=="end"?" · tri":""} <span aria-hidden="true">${AV.open?"▲":"▼"}</span></button>
  ${sel("o","Ma collection",[["","Toutes les cartes"],["no",`Je ne l'ai pas${nNew?` (${nNew})`:""}`],["yes","Je l'ai déjà"],["slot","Sur mes emplacements"]])}
  ${sel("k","Type",[["","Gares et lignes"],["gare","Gares"],["ligne","Lignes de train"],["tram","Lignes de tram"]])}
+ ${AV.tab==="sales"?"":sel("v","Vendeur",[["","Tous les vendeurs"],["house",`Ferropolis${base.some(a=>a.house)?` (${base.filter(a=>a.house).length})`:""}`],["player",`Joueurs${base.some(a=>!a.house)?` (${base.filter(a=>!a.house).length})`:""}`]])}
  ${sel("f","Format",[["","Cartes et lots"],["one","À l'unité"],["lot",`Lots uniquement${base.some(a=>qn(a)>1)?` (${base.filter(a=>qn(a)>1).length})`:""}`]])}
  ${sel("reg","Région",[["","Toutes les régions"],...regs.map(r=>[r,REG[r]||r])])}
  ${sel("dep","Département",[["","Tous les départements"],...deps.map(d=>[d,(DEPNUM[d]?DEPNUM[d]+" · ":"")+d])])}
@@ -1959,7 +1960,7 @@ document.addEventListener("click",e=>{const t=e.target,a=t.closest("[data-mline]
  if(d.rf!==undefined){CV.r=d.rf;collection();return}
  if(d.ach){claimAch(d.ach);return}
  if(d.ahf!==undefined){AV.hf=d.ahf;auctions();return}if(d.atab){AV.tab=d.atab;auctions();return}
- if(d.arf!==undefined){AV.r=d.arf;auctions();return}if(d.aft!==undefined){AV.open=!AV.open;auctions();return}if(d.areset!==undefined){Object.assign(AV,{r:"",k:"",o:"",f:"",reg:"",dep:"",q:""});auctions();return}
+ if(d.arf!==undefined){AV.r=d.arf;auctions();return}if(d.aft!==undefined){AV.open=!AV.open;auctions();return}if(d.areset!==undefined){Object.assign(AV,{r:"",k:"",o:"",f:"",v:"",reg:"",dep:"",q:""});auctions();return}
  if(d.asell!==undefined){sellPicker();return}
  if(d.asellc){sellModal(d.asellc);return}
  if(d.aopen){aucModal(d.aopen);return}
