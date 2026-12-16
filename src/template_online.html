@@ -179,6 +179,55 @@ h2.sec small{font:700 13px var(--fb);color:var(--mute);text-transform:none}
 .aucc{all:unset;display:block;cursor:pointer;position:relative}
 .newb,.hasb{position:absolute;top:-7px;left:-5px;z-index:3;padding:3px 9px;border-radius:999px;font:800 11px/1.3 var(--fb);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 2px 0 var(--ink);border:2px solid var(--ink);transform:rotate(-6deg)}
 .newb{background:var(--yel);color:var(--ink)}
+/* Guichet express */
+.xp{background:var(--navy);color:#fff;border-radius:16px;padding:14px 16px;margin:0 0 14px}
+.xph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.xph b{font:700 15px var(--fm);letter-spacing:.06em;color:var(--yel);text-transform:uppercase}.xph span{font-size:12px;color:#a9bcc9}
+.xpl{display:flex;gap:10px;overflow-x:auto;padding:10px 2px 4px;scroll-snap-type:x mandatory}
+.xpt{all:unset;cursor:pointer;scroll-snap-align:start;flex:0 0 190px;background:#fff;color:var(--ink);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;border-top:5px solid var(--rc);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.xpt:focus-visible{outline:3px solid var(--yel)}.xpt.me{box-shadow:0 0 0 3px #1f9d55,0 3px 0 rgba(0,0,0,.25)}
+.xpr{font:700 10px var(--fb);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.xpr i{font-style:normal;color:#b97f00}
+.xpn{font-weight:800;font-size:15px;line-height:1.2;min-height:36px}
+.xpp{display:flex;justify-content:space-between;align-items:center;font:700 15px var(--fm)}.xpp .cd{font-size:13px}
+.xps{font-size:12px;color:var(--mute)}.xpt.me .xps{color:#137a40;font-weight:700}
+.xpb{position:absolute;bottom:8px;left:8px;z-index:3;background:var(--navy);color:var(--yel);font:800 10px var(--fb);padding:3px 8px;border-radius:999px;letter-spacing:.04em}
+/* Accueil : tableau + quiz */
+.live2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;margin:4px 0 18px}
+@media (max-width:820px){.live2{grid-template-columns:1fr}}
+.board{background:#0a1722;color:#e8eef3;border-radius:16px;padding:14px 16px 10px;box-shadow:inset 0 0 0 2px #050d14}
+.dph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.dpt{display:flex;gap:3px}.dpt i{font:700 15px/1 var(--fm);font-style:normal;color:var(--yel);background:#13283a;border-radius:4px;padding:5px 5px 4px;position:relative}
+.dpt i::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#050d14}
+.blive{font:700 11px var(--fm);letter-spacing:.06em;color:#a9bcc9;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+.dpdot{width:8px;height:8px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 0 rgba(46,204,113,.6);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(46,204,113,0)}100%{box-shadow:0 0 0 0 rgba(46,204,113,0)}}
+.brows{list-style:none;margin:0;padding:0}
+.brows li{display:flex;align-items:center;gap:10px;padding:8px 2px;border-top:1px dashed #1f3a50;font-size:14px;line-height:1.35}
+.brows li:first-child{border-top:0}
+.dpm{flex:none;width:44px;font:700 13px var(--fm);color:var(--yel)}
+.dpmsg{flex:1;min-width:0}.dpmsg b{color:#fff}
+.dpc{font-weight:800;color:#fff;border-bottom:2px solid var(--rc)}
+.dpx{background:linear-gradient(90deg,rgba(255,176,0,.14),transparent 70%);border-radius:8px}
+.dpgo{flex:none;text-decoration:none;font:700 13px var(--fm);color:#0a1722;background:var(--yel);padding:4px 8px;border-radius:6px}
+.dpgo .cd{color:#0a1722}
+.brows li.nw{animation:flipin .7s ease both}
+@keyframes flipin{0%{transform:rotateX(-90deg);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.brows li.nw,.dpdot{animation:none}}
+.quizc{background:var(--yel);color:var(--ink);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;box-shadow:inset 0 0 0 2px var(--ink)}
+.qct{font:800 26px/1.05 var(--fd)}.quizc p{margin:0;font-size:14px}
+.qcs{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px}
+.quizc button.yel,.quizc button{background:var(--ink);color:var(--yel);border:0;box-shadow:none;margin-top:auto;min-height:44px;font-weight:800;font-size:16px;border-radius:12px}
+.quizc button:disabled{opacity:.5}
+.quiz .qh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.quiz .qt{font:800 24px var(--fd)}
+.qph{position:relative;border-radius:14px;overflow:hidden;background:#0a1722;aspect-ratio:3/2}.qph img{width:100%;height:100%;object-fit:cover;display:block}
+.qbar{position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(0,0,0,.4)}.qbar i{display:block;height:100%;width:100%;background:var(--yel);transition:width .1s linear}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qopts button{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:15px;line-height:1.2;text-align:center}
+.qopts small{font-weight:500;font-size:11px;color:var(--mute)}
+.qopts button.ok{background:#1f9d55;color:#fff;border-color:#1f9d55}.qopts button.ok small{color:#dff5e7}
+.qopts button.ko{background:#b42318;color:#fff;border-color:#b42318}.qopts button.ko small{color:#fde2df}
+.qopts button:disabled{opacity:1}
+.qmsg{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:15px}.qmsg.ok{background:#dff5e7}.qmsg.ko{background:#fde2df}
+@media (max-width:560px){.qopts{grid-template-columns:1fr}}
 .slotc{isolation:isolate}
 .sashw{position:absolute;inset:0;overflow:hidden;border-radius:14px;z-index:4;pointer-events:none}
 .sash{position:absolute;top:30px;left:-48px;width:190px;transform:rotate(-38deg);transform-origin:center;text-align:center;font:800 10px/1 var(--fb);letter-spacing:.06em;text-transform:uppercase;padding:6px 0;color:#2a1a05;box-shadow:0 3px 6px rgba(0,0,0,.35);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -230,6 +279,7 @@ em.re0{background:#f3e2d3!important;color:#7a4317!important}em.re1{background:#e
 @media (max-width:560px){.afs{grid-template-columns:1fr 1fr}.af select,.af input{font-size:16px}.afs .af.aq{grid-column:1}.aft{display:block;align-self:end;min-height:38px;border:1px solid var(--line);border-radius:10px;background:#fff;font:700 14px var(--fb);color:var(--ink)}.afs:not(.open) .af:not(.aq){display:none}}
 </style>
 <section class="view" id="v-accueil">
+ <div class="live2"><div id="board" class="board"></div><div id="quizCard" class="quizc"></div></div>
  <div class="carnet" id="carnet"></div>
  <div class="hwrap"><div class="box week" id="week"></div><div id="lotwBox"></div></div>
  <div class="chest" id="chest"></div>
@@ -892,7 +942,7 @@ async function syncRoles(){if(!ACCOUNT||!SB||!ROLESRV)return;const ids=[...new S
  const old=HOLD,nw={};for(const r of data||[])nw[r.card]={u:r.user_id,n:r.n,p:r.pseudo};
  for(const id of ids){const c=C[id],g=RNAMES(c)[2],o=old[id],h=nw[id];
   if(o&&o.u===ME&&h&&h.u!==ME)alertMe(`${h.p} t'a ravi le titre de ${g} de ${short(c)} avec ${h.n} exemplaires. Il t'en faut ${h.n+1} pour le reprendre.`);
-  else if(h&&h.u===ME&&!(o&&o.u===ME))toast(`★ Tu deviens ${g} de ${short(c)} ! Ton revenu sur cette carte est doublé.`)}
+  else if(h&&h.u===ME&&!(o&&o.u===ME)&&(postEvt("titre",id,h.n),1))toast(`★ Tu deviens ${g} de ${short(c)} ! Ton revenu sur cette carte est doublé.`)}
  HOLD=nw;render()}
 function rolesSoon(){const ids=[...new Set(S.slots.filter(id=>id&&C[id]))],sig=ids.map(id=>id+":"+own(id)).join(",");if(sig===RSIG)return;clearTimeout(RT);RT=setTimeout(syncRoles,2500)}
 const complete=c=>c.kind==="ligne"&&c.gares.length>0&&c.gares.every(g=>own(g)>0);
@@ -931,7 +981,7 @@ function openWagon(kind){tick();
  settle();const before=palier();const list=[];
  // au plus UNE carte Première ou Grand Luxe par wagon (la carte garantie du premium est tirée en premier)
  const order=kind==="prem"?[2,0,1]:[0,1,2],got=[];let top=false;for(const i of order){const c=draw(kind==="prem"&&i===2,top);if(c.rar==="E"||c.rar==="L")top=true;got[i]=c}
- for(let i=0;i<3;i++){const c=got[i];const isNew=!own(c.id);S.col[c.id]=own(c.id)+1;list.push({id:c.id,isNew,n:S.col[c.id]})}
+ for(let i=0;i<3;i++){const c=got[i];const isNew=!own(c.id);S.col[c.id]=own(c.id)+1;list.push({id:c.id,isNew,n:S.col[c.id]});if(c.rar==="E"||c.rar==="L")postEvt("tirage",c.id,0)}
  const done=autoGoals();for(const o of done){const hit=[...list].reverse().find(x=>C[x.id].kind==="gare"&&x.isNew&&(o.t==="l"?C[o.id].gares.includes(x.id):C[x.id].dep===o.d))||list[list.length-1];(hit.done=hit.done||[]).push(o)}
  S.last=[...list.map(x=>x.id),...S.last].slice(0,12);S.stats.opened++;bump("open");bump("new",list.filter(x=>x.isNew).length);bump("rare",list.filter(x=>"REL".includes(C[x.id].rar)).length);if(list.some(x=>inLotw(C[x.id])))bump("lotw");save();
  REV={list,i:0,kind,before,after:palier(),stage:"pack",done};packRender();$("#pack").classList.add("on");render()}
@@ -1118,6 +1168,7 @@ let SLOTSH="";function slotsRender(){$("#slotCount").textContent=`${S.slots.filt
   return `<div class="srow" style="--rc:var(--${r})"><div class="srh"><span><i></i>${n>1?RNP[r]:RN[r]}</span><small>${idx.filter(i=>S.slots[i]).length} / ${idx.filter(i=>slotOpen(i)).length}</small></div><div class="sgrid">${idx.map(i=>{const id=S.slots[i];if(!slotOpen(i))return `<div><button class="slot lock" data-unlock="${i}" aria-label="Débloquer cet emplacement ${RN[r]} pour ${fmt(SLOTPRICE[i])} jetons"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><b>${fk(SLOTPRICE[i])} <i class="coin"></i></b>Débloquer</span></button></div>`;const bb=id&&C[id]?bestFor(i):null,gain=bb?slotRev(bb)-slotRev(C[id]):0;
    return id&&C[id]?`<div><button class="slotc r${role(C[id])[2]}" data-swap="${i}" aria-label="Changer ${esc(short(C[id]))}${gain>0?` : une carte rapporte ${fmt(gain)} jetons de plus par jour`:""}">${cardHTML(C[id],{noclick:1})}${sashHTML(C[id])}${gain>0?`<span class="upb" aria-hidden="true">↑ +${fk(gain)}/j</span>`:""}</button><div class="rev">+${fmt(slotRev(C[id]))} <i class="coin"></i> /j · ${fx(multTot(C[id]))}</div>${holderNote(C[id])}</div>`:`<div><button class="slot${have?"":" off"}" data-choose="${i}" aria-label="Poser une carte ${RN[r]}"><span><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><br>${have?"Poser":"Aucune carte"}</span></button></div>`}).join("")}</div></div>`}).join("");if(sh!==SLOTSH){SLOTSH=sh;$("#slots").innerHTML=sh}}
 function home(){tick();
+ board();quizCard();
  $("#carnet").innerHTML=billetHTML();
  chestRender();$("#week").innerHTML=weekHTML();$("#lotwBox").innerHTML=lotwHTML();
  slotsRender();
@@ -1329,7 +1380,7 @@ function zoomReset(){if(!ZM)return;[ZM.x,ZM.y,ZM.w,ZM.h]=ZM.b0;zoomApply()}
 let PTAB="ach";
 function succes(){const done=ACH.filter(a=>S.ach[a[0]]).length;$("#achCount").textContent=PTAB==="ach"?`${done} / ${ACH.length}`:"";$("#pt-ach").setAttribute("aria-pressed",PTAB==="ach");$("#pt-lb").setAttribute("aria-pressed",PTAB==="lb");$("#ach").hidden=PTAB!=="ach";$("#lbBox").innerHTML=PTAB==="lb"?lbHTML():"";
  $("#ach").innerHTML=ACH.map(([id,t,d,goal,val,rew])=>{const v=Math.min(goal,val()),ok=S.ach[id];return `<div class="ac${ok?" done":""}"><span class="md">${ok?"★":Math.floor(100*v/goal)+"%"}</span><span><h4>${t}</h4><span class="note">${d} · récompense : ${rew==="prem"?"un wagon premium":fmt(rew)+" jetons"}</span><span class="bar" style="display:block"><i style="width:${100*v/goal}%;background:var(--yel)"></i></span></span>${ok?`<span class="note" style="font-weight:700">Obtenu</span>`:`<button class="yel" data-ach="${id}" ${v<goal?"disabled":""}>${v}/${goal}</button>`}</div>`}).join("")}
-function rules(){$("#rulesBox").innerHTML=`<h2 class="sec" style="margin-top:6px">Règles du jeu</h2><ol><li><b>Wagons</b> : un wagon gratuit de 3 cartes arrive toutes les heures, ${MAXW} au maximum en réserve. Tu peux en acheter un pour ${fmt(BUY)} jetons, ou un wagon premium pour ${fmt(PREM)} jetons (une carte Affaires ou mieux garantie). Les cartes Première et Grand Luxe sont rares : <b>jamais plus d'une par wagon</b>.</li><li><b>Enchères</b> : mets une carte en vente (1 h à 3 jours) et les autres joueurs enchérissent en jetons. Tes jetons sont bloqués tant que tu mènes et rendus si quelqu'un surenchérit. Le vendeur touche le prix final moins 5 % de commission. Une offre dans la dernière minute prolonge la vente d'une minute. Tu peux aussi vendre un <b>lot</b> de 2 à 10 exemplaires identiques d'une même carte : il part en une seule fois au même acheteur. Toutes les 6 h, Ferropolis met lui-même des cartes en vente : 3 cartes plus une pour 2 joueurs inscrits (30 au maximum), surtout des cartes Éco et Premium ; au plus une Première par tranche de 8 cartes, et une carte Grand Luxe seulement à partir de 15 cartes, rarement. Au hasard, environ une carte Éco, Premium ou Affaires sur 5 est proposée en lot de 2 à 4 exemplaires, un peu moins cher que l'unité.</li><li><b>Emplacements</b> : pose tes cartes sur tes emplacements. Une carte posée rapporte chaque jour son revenu de base multiplié par son nombre d'exemplaires. Tu as 11 emplacements rangés par rareté : 3 en Éco, 3 en Premium, 2 en Affaires, 2 en Première et 1 en Grand Luxe. Une carte ne peut aller que sur un emplacement de sa rareté. Les 3 places Éco, 2 Premium et 1 Affaires sont ouvertes dès le départ ; les autres se débloquent avec des jetons : 3e Premium 5 000, 2e Affaires 10 000, 1re Première 20 000, 2e Première 40 000, Grand Luxe 80 000.</li><li><b>Coffre</b> : il se remplit jusqu'à 24 heures de recettes. Encaisse-le au moins une fois par jour.</li><li><b>Rôles</b> : ils s'obtiennent en <b>posant une carte sur un emplacement</b>. 5, 8 et 12 exemplaires d'une même gare font de toi Agent de quai (×1,1), Chef de quai (×1,5) puis Chef de gare (×2). Pour une ligne : Contrôleur, Conducteur, Directeur de ligne. <b>Il n'y a qu'un seul Chef de gare par gare (et un seul Directeur par ligne) parmi tous les joueurs</b> : le titre revient au premier qui pose 12 exemplaires, puis à celui qui en pose davantage. À égalité, le détenteur garde son titre ; les autres restent Chef de quai ou Conducteur.</li><li><b>Bonus</b> : ligne patrimoine +25 %, réseau complet (toutes les gares d'une ligne) ×1,5, palier d'explorateur +1 % par palier.</li><li><b>Défis de la semaine</b> : chaque lundi, 5 nouveaux défis (les mêmes pour tous les joueurs) rapportent des jetons ; les réussir tous offre un wagon premium.</li><li><b>Ligne de la semaine</b> : chaque semaine, une ligne et ses gares rapportent deux fois plus quand elles sont posées, et sortent plus souvent dans les wagons.</li><li><b>Objectifs de collection</b> : une ligne complète (toutes ses gares) rapporte 150 jetons par gare (500 au minimum) ; un département complet rapporte 3 000 jetons et un wagon premium.</li><li><b>Classement</b> : dans le Palmarès, compare ta collection à celle des autres joueurs et touche un pseudo pour voir ses cartes.</li><li><b>Billet du jour</b> : chaque jour, 3 missions (les mêmes pour tous les joueurs). Fais-les puis composte ton billet. Plus ta série de jours composés est longue, plus la récompense grimpe : de 300 jetons le 1er jour à 2 000 le 9e, et un wagon premium le 10e. Un jour sans compostage remet la série à 1.</li><li><b>Amis et échanges</b> : depuis ton profil, ajoute des amis avec leur pseudo pour suivre leur progression et échanger une carte contre une carte de même rareté.</li><li><b>Régions</b> : de nouvelles régions sont ouvertes au fil des mises à jour, pour tous les joueurs en même temps.</li></ol><p class="note" style="margin-top:14px">Un bug, une idée ? Écris à <a href="mailto:jeu.ferropolis@gmail.com">jeu.ferropolis@gmail.com</a>.</p>
+function rules(){$("#rulesBox").innerHTML=`<h2 class="sec" style="margin-top:6px">Règles du jeu</h2><ol><li><b>Wagons</b> : un wagon gratuit de 3 cartes arrive toutes les heures, ${MAXW} au maximum en réserve. Tu peux en acheter un pour ${fmt(BUY)} jetons, ou un wagon premium pour ${fmt(PREM)} jetons (une carte Affaires ou mieux garantie). Les cartes Première et Grand Luxe sont rares : <b>jamais plus d'une par wagon</b>.</li><li><b>Guichet express</b> : quand des joueurs sont en ligne, Ferropolis met une nouvelle carte en vente chaque minute, pour 3 à 6 minutes seulement.</li><li><b>Quelle est cette gare ?</b> : reconnais la gare sur la photo (10 questions par heure). +20 jetons par bonne réponse, et un wagon offert tous les 5 bons coups d'affilée.</li><li><b>Enchères</b> : mets une carte en vente (1 h à 3 jours) et les autres joueurs enchérissent en jetons. Tes jetons sont bloqués tant que tu mènes et rendus si quelqu'un surenchérit. Le vendeur touche le prix final moins 5 % de commission. Une offre dans la dernière minute prolonge la vente d'une minute. Tu peux aussi vendre un <b>lot</b> de 2 à 10 exemplaires identiques d'une même carte : il part en une seule fois au même acheteur. Toutes les 6 h, Ferropolis met lui-même des cartes en vente : 3 cartes plus une pour 2 joueurs inscrits (30 au maximum), surtout des cartes Éco et Premium ; au plus une Première par tranche de 8 cartes, et une carte Grand Luxe seulement à partir de 15 cartes, rarement. Au hasard, environ une carte Éco, Premium ou Affaires sur 5 est proposée en lot de 2 à 4 exemplaires, un peu moins cher que l'unité.</li><li><b>Emplacements</b> : pose tes cartes sur tes emplacements. Une carte posée rapporte chaque jour son revenu de base multiplié par son nombre d'exemplaires. Tu as 11 emplacements rangés par rareté : 3 en Éco, 3 en Premium, 2 en Affaires, 2 en Première et 1 en Grand Luxe. Une carte ne peut aller que sur un emplacement de sa rareté. Les 3 places Éco, 2 Premium et 1 Affaires sont ouvertes dès le départ ; les autres se débloquent avec des jetons : 3e Premium 5 000, 2e Affaires 10 000, 1re Première 20 000, 2e Première 40 000, Grand Luxe 80 000.</li><li><b>Coffre</b> : il se remplit jusqu'à 24 heures de recettes. Encaisse-le au moins une fois par jour.</li><li><b>Rôles</b> : ils s'obtiennent en <b>posant une carte sur un emplacement</b>. 5, 8 et 12 exemplaires d'une même gare font de toi Agent de quai (×1,1), Chef de quai (×1,5) puis Chef de gare (×2). Pour une ligne : Contrôleur, Conducteur, Directeur de ligne. <b>Il n'y a qu'un seul Chef de gare par gare (et un seul Directeur par ligne) parmi tous les joueurs</b> : le titre revient au premier qui pose 12 exemplaires, puis à celui qui en pose davantage. À égalité, le détenteur garde son titre ; les autres restent Chef de quai ou Conducteur.</li><li><b>Bonus</b> : ligne patrimoine +25 %, réseau complet (toutes les gares d'une ligne) ×1,5, palier d'explorateur +1 % par palier.</li><li><b>Défis de la semaine</b> : chaque lundi, 5 nouveaux défis (les mêmes pour tous les joueurs) rapportent des jetons ; les réussir tous offre un wagon premium.</li><li><b>Ligne de la semaine</b> : chaque semaine, une ligne et ses gares rapportent deux fois plus quand elles sont posées, et sortent plus souvent dans les wagons.</li><li><b>Objectifs de collection</b> : une ligne complète (toutes ses gares) rapporte 150 jetons par gare (500 au minimum) ; un département complet rapporte 3 000 jetons et un wagon premium.</li><li><b>Classement</b> : dans le Palmarès, compare ta collection à celle des autres joueurs et touche un pseudo pour voir ses cartes.</li><li><b>Billet du jour</b> : chaque jour, 3 missions (les mêmes pour tous les joueurs). Fais-les puis composte ton billet. Plus ta série de jours composés est longue, plus la récompense grimpe : de 300 jetons le 1er jour à 2 000 le 9e, et un wagon premium le 10e. Un jour sans compostage remet la série à 1.</li><li><b>Amis et échanges</b> : depuis ton profil, ajoute des amis avec leur pseudo pour suivre leur progression et échanger une carte contre une carte de même rareté.</li><li><b>Régions</b> : de nouvelles régions sont ouvertes au fil des mises à jour, pour tous les joueurs en même temps.</li></ol><p class="note" style="margin-top:14px">Un bug, une idée ? Écris à <a href="mailto:jeu.ferropolis@gmail.com">jeu.ferropolis@gmail.com</a>.</p>
  <table class="t"><tr><th>Rareté</th><th>Chance</th><th>Gares</th><th class="n">Cote</th></tr>${RAR.map(r=>`<tr><td style="font-weight:700;color:var(--${r==="C"?"mute":r})">${RN[r]}</td><td>${String(WEIGHT[r]).replace(".",",")} %</td><td>${{L:"2 % les plus fréquentées",E:"6 % suivantes",R:"14 % suivantes",N:"30 % suivantes",C:"les autres"}[r]}</td><td class="n">${fmt(COTE[r])}</td></tr>`).join("")}</table>
  <p class="note">Données : open data SNCF (gares voyageurs, fréquentation 2025, tracés du réseau ferré national) et Bordeaux Métropole (tramway). Noms des lignes et photos : Wikipédia et Wikimedia Commons. Fond de carte © Mapbox © OpenStreetMap.</p>
  <details><summary>Voir les ${Object.keys(PH).length} crédits photos</summary><ul style="font-size:13px">${ALL.filter(c=>PH[c.id]).map(c=>`<li>${esc(c.name)} : ${esc(PH[c.id][0]||"auteur inconnu")}${PH[c.id][1]?" · "+esc(PH[c.id][1]):""} · <a href="${esc(PH[c.id][2])}" target="_blank" rel="noopener">source</a></li>`).join("")}</ul></details>`}
@@ -1378,7 +1429,7 @@ function syncMkt(){if(MKT!=="on"||MKTCACHE)return;const now=Date.now();let ch=fa
    if(live(a))S.mkt.watch[aid]=[a.card,qn(a),amt];else histAdd("lost",a.card,qn(a),a.bid,a.bidder);
    alertMe(live(a)?`On a surenchéri sur ${lotName(a.card,qn(a))} (${fmt(a.bid)} jetons). Tes ${fmt(amt)} jetons te sont rendus.`:`Enchère perdue sur ${lotName(a.card,qn(a))} : tes ${fmt(amt)} jetons te sont rendus.`);continue}
   if(!live(a)){const q=qn(a);S.col[a.card]=own(a.card)+q;S.last=[a.card,...S.last].slice(0,12);delete S.mkt.bids[aid];ch=true;
-   histAdd("win",a.card,q,a.bid);toast(q>1?`Adjugé ! ${q} exemplaires de ${cname(a.card)} rejoignent ta collection.`:`Adjugé ! ${cname(a.card)} rejoint ta collection.`);bump("win");finish(aid,"buyer")}}
+   histAdd("win",a.card,q,a.bid);postEvt("adjuge",a.card,a.bid);toast(q>1?`Adjugé ! ${q} exemplaires de ${cname(a.card)} rejoignent ta collection.`:`Adjugé ! ${cname(a.card)} rejoint ta collection.`);bump("win");finish(aid,"buyer")}}
  for(const [aid,sv] of Object.entries(S.mkt.sales)){const a=AUC[aid],[card,q]=saleOf(sv);
   if(!a){S.col[card]=own(card)+q;delete S.mkt.sales[aid];ch=true;continue}
   if(!live(a)){histAdd(a.bidder?"sold":"unsold",card,q,a.bidder?a.bid:a.start,a.bidder);if(a.bidder){const g=Math.floor(a.bid*(1-FEE));S.sil+=g;alertMe(q>1?`Vendu ! Ton lot de ${q} ${cname(card)} est parti à ${fmt(a.bid)} jetons : +${fmt(g)} pour toi (commission 5 %).`:`Vendu ! ${cname(card)} est parti à ${fmt(a.bid)} jetons : +${fmt(g)} pour toi (commission 5 %).`)}
@@ -1405,9 +1456,11 @@ function auctions(){const box=$("#aucBox");if(!box)return;
  let h=`<h2 class="sec" style="margin-top:6px">Enchères <small>${MKT==="on"?"en direct":MKT==="wait"?"connexion…":"hors ligne"}</small></h2>`;
  if(MKT!=="on"&&MKT!=="wait")h+=`<div class="box" style="margin-bottom:14px"><b>Enchères momentanément indisponibles.</b> <span class="note">Vérifie ta connexion : la page réessaie toute seule.</span></div>`;
  if(MKT==="on"){const nx=(Math.floor(Date.now()/HSLOT)+1)*HSLOT,n=houseN(PLAYERS);h+=`<div class="house"><div><div class="ht">Ventes officielles Ferropolis</div><div><b>${PLAYERS}</b> joueur${PLAYERS>1?"s":""} inscrit${PLAYERS>1?"s":""} · <b>${n}</b> cartes mises en vente toutes les 6 h</div></div><div style="text-align:right"><div class="note" style="color:#a9bcc9">Prochain arrivage dans</div><div class="cd" style="color:var(--yel);font-size:15px" data-end="${nx}">${left(nx-Date.now())}</div></div></div>`}
+ if(MKT==="on"){const xs=Object.values(AUC).filter(a=>a.xp&&live(a)).sort((a,b)=>a.ends-b.ends);XPN=xs.length;
+  h+=`<section class="xp"><div class="xph"><b>⚡ Guichet express</b><span>Une nouvelle carte chaque minute · ventes de 3 à 6 min</span></div>${xs.length?`<div class="xpl">${xs.map(xpTile).join("")}</div>`:`<p class="note" style="margin:6px 0 0;color:#a9bcc9">Le guichet ouvre dès que des joueurs sont en ligne : une nouvelle carte arrive chaque minute.</p>`}</section>`}
  if(unseen.length)h+=`<div class="box inbox"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${S.sub?"Dernières alertes":"Pendant ton absence"}</b><button data-seen>Marquer comme lu</button></div><ul>${unseen.slice(0,6).map(x=>`<li>${esc(x.m)}</li>`).join("")}</ul>${S.sub?"":`<p class="note" style="margin:6px 0 0">Avec le <a href="#boutique">Pass Contrôleur</a>, tu es alerté à l'instant où quelqu'un surenchérit.</p>`}</div>`;
  const all=Object.values(AUC);const mine=all.filter(a=>a.seller===ME),bids=all.filter(a=>S.mkt.bids[a.id]!==undefined);
- const lv=all.filter(a=>live(a)&&a.seller!==ME);
+ const lv=all.filter(a=>live(a)&&a.seller!==ME&&!a.xp);
  const base=(AV.tab==="live"?lv:AV.tab==="sales"?mine:bids);
  const regs=[...new Set(base.flatMap(a=>cRegs(C[a.card])))].sort((x,y)=>(REG[x]||x).localeCompare(REG[y]||y,"fr"));if(AV.reg&&!regs.includes(AV.reg))AV.reg="";
  const deps=[...new Set(base.filter(a=>!AV.reg||cRegs(C[a.card]).includes(AV.reg)).flatMap(a=>cDeps(C[a.card])))].sort((x,y)=>x.localeCompare(y,"fr"));if(AV.dep&&!deps.includes(AV.dep))AV.dep="";
@@ -1441,10 +1494,16 @@ function histView(){const H=S.mkt.hist||[],f=AV.hf||"",n=k=>H.filter(x=>x.r===k)
  <div class="filters">${[["","Tout"],["me","Mes offres"],["win",`Gagnées · ${n("win")}`],["lost",`Perdues · ${n("lost")}`],["sold",`Mes ventes · ${n("sold")+n("unsold")}`]].map(([k,l])=>`<button class="chip" data-ahf="${k}" aria-pressed="${f===k}">${l}</button>`).join("")}</div>
  ${L.length?`<ul class="hist">${L.map(x=>{const c=C[x.c],[lab,cl]=HR[x.r]||["",""];return `<li class="h-${cl}"><button data-id="${esc(x.c)}" class="hc" style="--rc:var(--${c?c.rar:"mute"})" aria-label="Voir ${esc(cname(x.c))}"><i></i></button><div class="hn"><b>${x.q>1?`Lot ×${x.q} · `:""}${esc(cname(x.c))}</b><span>${c?RN[c.rar]+" · ":""}${d(x.t)}${x.w&&x.r!=="win"?` · ${x.r==="lost"?"remportée par":"acheteur :"} <span data-who="${x.w}">${esc(who(x.w))}</span>`:""}</span></div><div class="hp">${x.p?`<i class="coin"></i> ${fmt(x.p)}`:""}<span class="hr">${lab}</span></div></li>`}).join("")}</ul>`:`<p class="note">${H.length?"Rien dans cette catégorie.":"Tes enchères terminées apparaîtront ici : gagnées, perdues, et tes ventes."}</p>`}
  <p class="note">Historique enregistré à partir de cette mise à jour, sur les 100 dernières ventes.</p>`}
+let XPN=0;
+function xpTile(a){const c=C[a.card],q=qn(a),me=a.bidder===ME,nw=!own(c.id);
+ return `<button class="xpt${me?" me":""}" data-aopen="${a.id}" style="--rc:var(--${c.rar==="C"?"mute":c.rar})" aria-label="Vente express : ${q>1?`lot de ${q} `:""}${esc(short(c))}">
+ <span class="xpr">${RN[c.rar]}${nw?` · <i>★ Nouveau</i>`:""}</span><span class="xpn">${q>1?`Lot ×${q} · `:""}${esc(short(c))}</span>
+ <span class="xpp"><span><i class="coin"></i> ${fmt(a.bidder?a.bid:a.start)}</span><span class="cd" data-end="${a.ends}">${left(a.ends-Date.now())}</span></span>
+ <span class="xps">${me?"Tu mènes":a.bidder?`${a.bids||1} offre${(a.bids||1)>1?"s":""}`:"Mise de départ"}</span></button>`}
 function aucTile(a){const c=C[a.card],me=a.seller===ME,lead=a.bidder===ME,on=live(a);
  const st=a.house&&on&&!a.bidder?"Officielle":!on?(a.bidder?(lead?"Remportée":`Vendue ${fmt(a.bid)}`):"Sans offre"):me?"Ta vente":lead?"Tu mènes":S.mkt.bids[a.id]!==undefined?"Surenchéri":"";
  const nw=!own(c.id);
- return `<div class="auc${qn(a)>1?" lot":""}"><button data-aopen="${a.id}" class="aucc" aria-label="Voir la vente de ${qn(a)>1?`un lot de ${qn(a)} `:""}${esc(short(c))}${nw?", carte que tu n'as pas encore":`, tu en as ${own(c.id)}${placed(c.id)?`, posée sur un emplacement : +${fmt(revWith(c,qn(a))-slotRev(c))} jetons par jour si tu l'achètes`:""}`}">${cardHTML(c,{force:1,noclick:1,count:0})}${nw?`<span class="newb" aria-hidden="true">★ Nouveau</span>`:placed(c.id)?`<span class="slb" aria-hidden="true">▣ Emplacement · +${fk(revWith(c,qn(a))-slotRev(c))}/j</span>`:`<span class="hasb" aria-hidden="true">✓ ×${own(c.id)}</span>`}${qn(a)>1?`<span class="lotb" aria-hidden="true">Lot ×${qn(a)}</span>`:""}</button>
+ return `<div class="auc${qn(a)>1?" lot":""}"><button data-aopen="${a.id}" class="aucc" aria-label="Voir la vente de ${qn(a)>1?`un lot de ${qn(a)} `:""}${esc(short(c))}${nw?", carte que tu n'as pas encore":`, tu en as ${own(c.id)}${placed(c.id)?`, posée sur un emplacement : +${fmt(revWith(c,qn(a))-slotRev(c))} jetons par jour si tu l'achètes`:""}`}">${cardHTML(c,{force:1,noclick:1,count:0})}${nw?`<span class="newb" aria-hidden="true">★ Nouveau</span>`:placed(c.id)?`<span class="slb" aria-hidden="true">▣ Emplacement · +${fk(revWith(c,qn(a))-slotRev(c))}/j</span>`:`<span class="hasb" aria-hidden="true">✓ ×${own(c.id)}</span>`}${qn(a)>1?`<span class="lotb" aria-hidden="true">Lot ×${qn(a)}</span>`:""}${a.xp?`<span class="xpb" aria-hidden="true">⚡ Express</span>`:""}</button>
  <div class="am"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px"><span class="pr"><i class="coin"></i> ${fmt(a.bidder?a.bid:a.start)}</span><span class="cd${on&&a.ends-Date.now()<H?" hot":""}" data-end="${a.ends}">${left(a.ends-Date.now())}</span></div>
  <div class="note">${a.bidder?`${a.bids||1} offre${(a.bids||1)>1?"s":""} · <span data-who="${a.bidder}">${esc(who(a.bidder))}</span>`:"Mise de départ"}${qn(a)>1?` · soit ${fmt(Math.round((a.bidder?a.bid:a.start)/qn(a)))} / carte`:""}</div>
  ${st?`<span class="tag${lead||st==="Remportée"?" ok":st==="Surenchéri"?" ko":st==="Officielle"?" off":""}">${st}</span>`:""}</div></div>`}
@@ -1475,7 +1534,7 @@ function sellModal(id){const c=C[id],mq=Math.min(10,own(id)-(placed(id)?1:0));
  <p class="note">Commission de 5 % prélevée sur le prix final. Sans offre, ${mq>1?"tes cartes te reviennent":"la carte te revient"} à la fin.${mq>1?" Un lot se vend en une seule fois au même acheteur.":""} ${MAXSALES} ventes au maximum en même temps.</p></div></div>`)}
 // --- version en ligne : comptes, sauvegarde et enchères sur Supabase ---
 const CFG=window.FERRO_CONFIG||{};let SB=null,EMAIL="";
-const rowToAuc=r=>({id:r.id,card:r.card,seller:r.house?"ferropolis":r.seller,house:r.house,start:r.start_price,bid:r.bid,bidder:r.bidder,bids:r.bids,ends:Date.parse(r.ends_at),sellerDone:r.seller_done,buyerDone:r.buyer_done,qty:Math.max(1,+r.qty||1)});
+const rowToAuc=r=>({id:r.id,card:r.card,seller:r.house?"ferropolis":r.seller,house:r.house,start:r.start_price,bid:r.bid,bidder:r.bidder,bids:r.bids,ends:Date.parse(r.ends_at),sellerDone:r.seller_done,buyerDone:r.buyer_done,qty:Math.max(1,+r.qty||1),xp:!!r.express});
 const finish=(aid,role)=>SB.rpc("finish_auction",{p_id:aid,p_role:role}).then(()=>{},()=>{});
 // Sauvegarde en ligne protégée : chaque sauvegarde porte un numéro de version (SREV).
 // Si un autre appareil ou onglet a sauvegardé entre-temps, on reprend sa partie au lieu de l'écraser.
@@ -1548,7 +1607,58 @@ async function signup(f){const p=f.elements.pseudo.value.trim().replace(/\s+/g,"
  const {error}=await SB.from("profiles").insert({id:ME,pseudo:p,color:col});
  if(error){f.querySelector("button").disabled=false;err.textContent=error.code==="23505"?"Ce pseudo est déjà pris.":"Le compte n'a pas pu être créé. Réessaie.";return}
  PROFILES[ME]={pseudo:p,color:col,since:Date.now()};PLAYERS++;ACCOUNT=true;S.speed=1;if(SREV===null&&!LEGACY)SREV=0;cloudSave(true);startGame();toast(`Bienvenue ${p} ! Tes premiers wagons t'attendent.`)}
-function startGame(){ACCOUNT=true;$("#gate").classList.remove("on");acctPill();startMarket();socialStart();render();syncRoles();if(!startGame.iv)startGame.iv=setInterval(()=>{if(ACCOUNT&&!document.hidden)syncRoles()},120000)}
+// ===== Tableau des départs =====
+let EVT=[],EVTON=true,EVSEEN=0;
+async function postEvt(kind,card,n){if(!ACCOUNT||!SB||!EVTON)return;try{const {error}=await SB.rpc("post_event",{p_kind:kind,p_card:card||null,p_n:n||0});if(error&&/post_event|function|schema cache/i.test(error.message||""))EVTON=false}catch(e){}}
+async function loadEvents(){if(!SB)return;const {data,error}=await SB.from("events").select("*").order("at",{ascending:false}).limit(25);if(error){if(/events|relation|schema cache/i.test(error.message||""))EVTON=false;return}EVT=data||[];if(!EVSEEN)EVSEEN=EVT.length?EVT[0].id:0;board()}
+function startEvents(){if(!SB||startEvents.done)return;startEvents.done=true;loadEvents();
+ SB.channel("events").on("postgres_changes",{event:"INSERT",schema:"public",table:"events"},p=>{if(p.new&&!EVT.some(e=>e.id===p.new.id)){EVT=[p.new,...EVT].slice(0,25);board()}}).subscribe();setInterval(loadEvents,180e3)}
+const hhmm=t=>new Date(t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+function evtMsg(e){const c=e.card&&C[e.card],nm=c?esc(short(c)):"une carte",p=`<b>${esc(e.user_id===ME?"Toi":e.pseudo)}</b>`;
+ return e.kind==="tirage"?`${p} ${e.user_id===ME?"as":"a"} tiré <span class="dpc" style="--rc:var(--${c?c.rar:"E"})">${c&&c.rar==="L"?"★ ":""}${nm}</span>`
+ :e.kind==="titre"?`${p} ${e.user_id===ME?"deviens":"devient"} <b>${c?RNAMES(c)[2]:"chef"}</b> de ${nm}`
+ :e.kind==="adjuge"?`${nm} adjugé à ${p} pour ${fmt(e.n)} jetons`
+ :e.kind==="quiz"?`${p} ${e.user_id===ME?"enchaînes":"enchaîne"} ${e.n} bonnes réponses à « Quelle est cette gare ? »`:""}
+let BOARDX="";
+function board(){const b=$("#board");if(!b)return;
+ const xs=Object.values(AUC).filter(a=>a.xp&&live(a)).sort((a,b)=>a.ends-b.ends).slice(0,2);BOARDX=xs.map(a=>a.id).join();
+ const ev=EVT.slice(0,xs.length?5:6);
+ b.innerHTML=`<div class="dph"><span class="dpt">${[..."DÉPARTS"].map(l=>`<i>${l}</i>`).join("")}</span><span class="blive"><span class="dpdot"></span> en direct</span></div>
+ <ol class="brows">${xs.map(a=>{const c=C[a.card];return `<li class="dpx"><span class="dpm">⚡</span><span class="dpmsg">Guichet express · ${qn(a)>1?`Lot ×${qn(a)} `:""}<span class="dpc" style="--rc:var(--${c.rar==="C"?"mute":c.rar})">${esc(short(c))}</span> · <i class="coin"></i> ${fmt(a.bidder?a.bid:a.start)}</span><a class="dpgo" href="#encheres" data-xgo="${a.id}"><span class="cd" data-end="${a.ends}">${left(a.ends-Date.now())}</span></a></li>`}).join("")}
+ ${ev.map(e=>`<li class="${e.id>EVSEEN?"nw":""}"><span class="dpm">${hhmm(e.at)}</span><span class="dpmsg">${evtMsg(e)}</span></li>`).join("")}
+ ${!xs.length&&!ev.length?`<li><span class="dpm">—</span><span class="dpmsg">${EVTON?"Les prochains départs s'afficheront ici : tirages rares, titres, ventes adjugées…":"Le tableau des départs arrive bientôt."}</span></li>`:""}</ol>`;
+ if(EVT.length)EVSEEN=Math.max(EVSEEN,EVT[0].id)}
+function boardTick(){const xs=Object.values(AUC).filter(a=>a.xp&&live(a)).sort((a,b)=>a.ends-b.ends).slice(0,2).map(a=>a.id).join();if(xs!==BOARDX)board()}
+
+// ===== Quelle est cette gare ? =====
+const QMAX=10,QSEC=20,QWAGON=5;let QZ=null;
+const qkey=()=>Math.floor(Date.now()/H);
+function quizState(){if(!S.quiz||S.quiz.k!==qkey())S.quiz={k:qkey(),n:0,st:(S.quiz&&S.quiz.st)||0,best:(S.quiz&&S.quiz.best)||0};return S.quiz}
+const quizPool=()=>ACT.filter(c=>c.kind==="gare"&&PH[c.id]);
+function quizCard(){const el=$("#quizCard");if(!el)return;const q=quizState(),rest=QMAX-q.n;
+ el.innerHTML=`<div class="qct">Quelle est<br>cette gare ?</div><p>Reconnais la gare sur la photo : <b>+20 jetons</b> par bonne réponse, et <b>un wagon offert</b> tous les ${QWAGON} bons coups d'affilée.</p>
+ <div class="qcs"><span>Série <b>${q.st}</b></span><span>Record <b>${q.best}</b></span><span>${rest>0?`<b>${rest}</b> question${rest>1?"s":""} cette heure`:"Reviens dans "+left((q.k+1)*H-Date.now())}</span></div>
+ <button class="yel" data-quiz ${rest>0&&quizPool().length>=4?"":"disabled"}>${rest>0?"Jouer":"Plus de questions"}</button>`}
+function quizAsk(){const q=quizState();if(q.n>=QMAX){closeModal();quizCard();return toast("Plus de questions pour cette heure : reviens bientôt !")}
+ const pool=quizPool();if(pool.length<4)return;const ans=pool[Math.floor(Math.random()*pool.length)];
+ const same=ACT.filter(c=>c.kind==="gare"&&c.id!==ans.id&&c.dep===ans.dep),other=ACT.filter(c=>c.kind==="gare"&&c.id!==ans.id&&c.dep!==ans.dep);
+ const pick=(arr,k)=>{const a=[...arr],o=[];while(a.length&&o.length<k)o.push(a.splice(Math.floor(Math.random()*a.length),1)[0]);return o};
+ let wrong=pick(same,1);wrong=wrong.concat(pick(other.filter(c=>!wrong.includes(c)),3-wrong.length));
+ const opts=pick([ans,...wrong],4);q.n++;save();
+ QZ={id:ans.id,t0:Date.now(),done:false,iv:null};const p=PH[ans.id];
+ openModal(`<div class="quiz"><div class="qh"><span class="qt">Quelle est cette gare ?</span><span class="note">Question ${q.n} / ${QMAX} cette heure · série ${q.st}</span></div>
+ <div class="qph"><img src="${phSrc(ans.id)}" alt="Photo d'une gare à reconnaître"><div class="qbar"><i id="qbar"></i></div></div>
+ <p class="credit" style="margin:4px 0 10px">Photo : ${esc(p[0]||"auteur inconnu")}${p[1]?" · "+esc(p[1]):""} · Wikimedia Commons</p>
+ <div class="qopts">${opts.map(c=>`<button data-qa="${c.id}">${esc(short(c))}<small>${esc(c.dep)}</small></button>`).join("")}</div><div id="qres" aria-live="polite"></div></div>`);
+ QZ.iv=setInterval(()=>{const r=1-(Date.now()-QZ.t0)/(QSEC*1000),b=$("#qbar");if(!$("#modal").classList.contains("on")){clearInterval(QZ.iv);if(!QZ.done){QZ.done=true;quizState().st=0;save();quizCard()}return}if(b)b.style.width=Math.max(0,r*100)+"%";if(r<=0)quizAnswer(null)},100)}
+function quizAnswer(id){if(!QZ||QZ.done)return;QZ.done=true;clearInterval(QZ.iv);const q=quizState(),ok=id===QZ.id,c=C[QZ.id];
+ document.querySelectorAll("[data-qa]").forEach(b=>{b.disabled=true;if(b.dataset.qa===QZ.id)b.classList.add("ok");else if(b.dataset.qa===id)b.classList.add("ko")});
+ let msg;if(ok){q.st++;q.best=Math.max(q.best,q.st);let gain=20;S.sil+=gain;msg=`<b>Bravo !</b> C'est bien ${esc(short(c))} (${esc(c.dep)}). +${gain} jetons.`;
+  if(q.st%QWAGON===0){S.wag=(S.wag||0)+1;msg+=` <b>${q.st} d'affilée : un wagon offert !</b>`;postEvt("quiz",null,q.st)}}
+ else{msg=`${id?"Raté":"Temps écoulé"} : c'était <b>${esc(short(c))}</b> (${esc(c.dep)}).${q.st>=2?` Ta série de ${q.st} s'arrête.`:""}`;q.st=0}
+ save();quizCard();const r=$("#qres");if(r)r.innerHTML=`<div class="qmsg ${ok?"ok":"ko"}">${msg}</div><div class="acts" style="margin-top:10px">${q.n<QMAX?`<button class="yel" data-qnext>Question suivante</button>`:`<span class="note">Plus de questions pour cette heure.</span>`}${own(c.id)?`<button data-id="${c.id}">Voir ma carte</button>`:""}</div>`}
+
+function startGame(){ACCOUNT=true;$("#gate").classList.remove("on");acctPill();startMarket();socialStart();render();syncRoles();startEvents();if(!startGame.iv)startGame.iv=setInterval(()=>{if(ACCOUNT&&!document.hidden)syncRoles()},120000)}
 async function repseudo(f){const p=f.elements.np.value.trim().replace(/\s+/g," ");const err=$("#gerr2");
  if(!/^[\p{L}\p{N} _.\-]{3,20}$/u.test(p)){err.textContent="Pseudo : 3 à 20 lettres, chiffres, espaces, points, tirets.";return}
  const {error}=await SB.from("profiles").update({pseudo:p}).eq("id",ME);
@@ -1812,7 +1922,7 @@ function badgeGap(){const b=document.body;if(innerWidth>820){b.classList.remove(
  gap=Math.min(gap,120);b.classList.toggle("nbgap",gap>0);document.documentElement.style.setProperty("--nbgap",gap+"px")}
 setInterval(badgeGap,1500);addEventListener("resize",badgeGap);setTimeout(badgeGap,600);
 addEventListener("hashchange",()=>{if(cur()!=="carte"){MV={lv:"reg",dep:null};selId=null}window.scrollTo(0,0);render()});
-document.addEventListener("click",e=>{const t=e.target,a=t.closest("[data-mline],[data-tear],[data-skip],[data-next],[data-close],[data-again],[data-buy],[data-open],[data-prem],[data-wait],[data-collect],[data-daily],[data-cal],[data-calv],[data-choose],[data-swap],[data-swapto],[data-pick],[data-place],[data-unplace],[data-sell],[data-map],[data-mclose],[data-open-card],[data-trade],[data-guichet],[data-reg],[data-region],[data-group],[data-cback],[data-rf],[data-ach],[data-atab],[data-ahf],[data-arf],[data-areset],[data-aft],[data-asell],[data-asellc],[data-aopen],[data-acancel],[data-seen],[data-buyp],[data-pay],[data-unsub],[data-acct],[data-mz],[data-mlv],[data-mdep],[data-unlock],[data-wclaim],[data-goal],[data-goals],[data-lotw],[data-player],[data-ptab],[data-logout],[data-resend],[data-otheremail],.tc[data-id],.r[data-id],#map [data-id],#bRevDet,#bReset");
+document.addEventListener("click",e=>{const t=e.target,a=t.closest("[data-mline],[data-tear],[data-skip],[data-next],[data-close],[data-again],[data-buy],[data-open],[data-prem],[data-wait],[data-collect],[data-daily],[data-cal],[data-calv],[data-choose],[data-quiz],[data-qa],[data-qnext],[data-xgo],[data-swap],[data-swapto],[data-pick],[data-place],[data-unplace],[data-sell],[data-map],[data-mclose],[data-open-card],[data-trade],[data-guichet],[data-reg],[data-region],[data-group],[data-cback],[data-rf],[data-ach],[data-atab],[data-ahf],[data-arf],[data-areset],[data-aft],[data-asell],[data-asellc],[data-aopen],[data-acancel],[data-seen],[data-buyp],[data-pay],[data-unsub],[data-acct],[data-mz],[data-mlv],[data-mdep],[data-unlock],[data-wclaim],[data-goal],[data-goals],[data-lotw],[data-player],[data-ptab],[data-logout],[data-resend],[data-otheremail],.tc[data-id],.r[data-id],#map [data-id],#bRevDet,#bReset");
  if(!a){if(t.id==="modal")closeModal();return}
  const d=a.dataset;
  if(a.id==="bRevDet"){$("#revDet").hidden=!$("#revDet").hidden;return}
@@ -1828,7 +1938,7 @@ document.addEventListener("click",e=>{const t=e.target,a=t.closest("[data-mline]
  if(d.daily!==undefined){if(!stamped()&&dDone()){const pos=bilPos(),r=CAL[pos-1];S.cal={last:today(),n:pos};if(r==="prem"){S.prem++;toast(`Billet composté, jour ${pos} : un wagon premium !`)}else{S.sil+=r;toast(`Billet composté, jour ${pos} : +${fmt(r)} jetons !`)}bump("carnet");save();render()}return}
  if(d.calv!==undefined){calModal();return}
  if(d.choose!==undefined){chooser(+d.choose);return}
- if(d.swap!==undefined){swapModal(+d.swap);return}if(d.swapto){swapTo(+d.at,d.swapto);return}if(d.pick){closeModal();place(d.pick,d.at!=null?+d.at:null);return}
+ if(d.quiz!==undefined){quizAsk();return}if(d.qa){quizAnswer(d.qa);return}if(d.qnext!==undefined){quizAsk();return}if(d.xgo){e.preventDefault();location.hash="#encheres";setTimeout(()=>aucModal(d.xgo),250);return}if(d.swap!==undefined){swapModal(+d.swap);return}if(d.swapto){swapTo(+d.at,d.swapto);return}if(d.pick){closeModal();place(d.pick,d.at!=null?+d.at:null);return}
  if(d.place){closeModal();place(d.place);return}
  if(d.unplace){unplace(d.unplace);detail(d.unplace);return}
  if(d.sell){sell(d.sell);detail(d.sell);return}
@@ -1870,7 +1980,7 @@ document.addEventListener("click",e=>{const t=e.target,a=t.closest("[data-mline]
 addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();if($("#pack").classList.contains("on")){$("#pack").classList.remove("on");render()}}if((e.key===" "||e.key==="Enter"||e.key==="ArrowRight")&&$("#pack").classList.contains("on")&&REV&&REV.i<REV.list.length){e.preventDefault();if(REV.stage==="pack")tearDone();else{REV.i++;packRender()}}});
 document.addEventListener("submit",e=>{const f=e.target;if(f.dataset.abid){e.preventDefault();placeBid(f.dataset.abid,+f.querySelector("input").value)}if(f.id==="signup"){e.preventDefault();signup(f)}if(f.id==="f-email"){e.preventDefault();emailStep(f)}if(f.id==="f-code"){e.preventDefault();codeStep(f)}if(f.id==="repseudo"){e.preventDefault();repseudo(f)}if(f.dataset.alist){e.preventDefault();listCard(f.dataset.alist,+f.elements.p.value,+f.elements.d.value,f.elements.q?+f.elements.q.value:1)}});
 S.speed=1;
-render();setInterval(()=>{tick();header();const v=cur();if(v==="wagons"&&!$("#pack").classList.contains("on"))wagons();if(v==="accueil")chestRender();syncMkt();houseRun();document.querySelectorAll("[data-end]").forEach(e=>{const r=+e.dataset.end-Date.now();e.textContent=left(r);e.classList.toggle("hot",r>0&&r<H)});save()},1000);
+render();setInterval(()=>{tick();header();const v=cur();if(v==="wagons"&&!$("#pack").classList.contains("on"))wagons();if(v==="accueil")chestRender();syncMkt();houseRun();if(v==="encheres"&&!$("#modal").classList.contains("on")&&Object.values(AUC).filter(a=>a.xp&&live(a)).length!==XPN)auctions();if(v==="accueil")boardTick();document.querySelectorAll("[data-end]").forEach(e=>{const r=+e.dataset.end-Date.now();e.textContent=left(r);e.classList.toggle("hot",r>0&&r<H)});save()},1000);
 initMkt();navBadge();setInterval(()=>cloudSave(),10000);addEventListener("pagehide",()=>cloudSave());document.addEventListener("visibilitychange",()=>{if(document.hidden)cloudSave();else checkCloud()});addEventListener("focus",()=>checkCloud());
 }
 </script>
