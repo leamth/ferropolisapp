@@ -189,6 +189,15 @@ h2.sec small{font:700 13px var(--fb);color:var(--mute);text-transform:none}
 .xpn{font-weight:800;font-size:15px;line-height:1.2;min-height:36px}
 .xpp{display:flex;justify-content:space-between;align-items:center;font:700 15px var(--fm)}.xpp .cd{font-size:13px}
 .xps{font-size:12px;color:var(--mute)}.xpt.me .xps{color:#137a40;font-weight:700}
+.xpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;padding:10px 0 2px}
+.xpt.gx{flex:none}.xpt.ko{box-shadow:0 0 0 3px #d64532,0 3px 0 rgba(0,0,0,.25)}.xpt.ko .xps{color:#b42318;font-weight:700}
+.gts{display:flex;flex-wrap:wrap;gap:4px;min-height:20px}
+.gt{font:800 10px/1 var(--fb);font-style:normal;letter-spacing:.03em;padding:4px 7px;border-radius:999px;background:#eef1f4;color:var(--mute)}
+.gt.nw{background:var(--yel);color:var(--ink)}.gt.sl{background:var(--navy);color:var(--yel)}.gt.lot{background:#e6ecff;color:#26408b}.gt.xp{background:var(--navy);color:var(--yel)}
+.xps b{color:var(--navy)}
+.lnk2{all:unset;cursor:pointer;text-decoration:underline;font-weight:700}.xph .lnk2{color:var(--yel)!important}
+.gvt{display:flex;justify-content:flex-end;margin:-4px 0 10px}
+@media (max-width:560px){.xpg{grid-template-columns:1fr 1fr;gap:8px}.xpt.gx{padding:9px 10px}.xpt.gx .xpn{font-size:14px;min-height:34px}.xpt.gx .xpp{font-size:14px}.xpt.gx .xpp .cd{font-size:11px}}
 .xpb{position:absolute;bottom:8px;left:8px;z-index:3;background:var(--navy);color:var(--yel);font:800 10px var(--fb);padding:3px 8px;border-radius:999px;letter-spacing:.04em}
 /* Accueil : tableau + quiz */
 .live2{margin:4px 0 18px}
@@ -1486,7 +1495,7 @@ function auctions(){const box=$("#aucBox");if(!box)return;
  ${sel("dep","Département",[["","Tous les départements"],...deps.map(d=>[d,(DEPNUM[d]?DEPNUM[d]+" · ":"")+d])])}
  ${sel("so","Trier par",[["end","Fin la plus proche"],["pa","Prix croissant"],["pd","Prix décroissant"],["rar","Rareté"]])}</div>
  <div class="ares"><span>${list.length} vente${list.length>1?"s":""}${nf?` sur ${base.length}`:""}</span>${nf?`<button class="lnk" data-areset>Effacer les filtres</button>`:""}</div>`}`;
- if(AV.tab!=="hist")h+=list.length?`<div class="grid">${list.map(aucTile).join("")}</div>`:nf&&base.length?`<p class="note">Aucune vente ne correspond à ces filtres.</p>`:`<p class="note">${AV.tab==="live"?"Aucune vente en cours pour l'instant. Mets une de tes cartes en vente pour lancer le marché !":AV.tab==="sales"?"Tu n'as rien en vente.":"Tu n'as aucune offre en cours."}</p>`;
+ if(AV.tab!=="hist")h+=list.length?(AV.big?`<div class="gvt"><button class="lnk" data-gview>Vue guichet compacte</button></div><div class="grid">${list.map(aucTile).join("")}</div>`:`<section class="xp gxs"><div class="xph"><b>🔨 Guichet des enchères</b><span>${AV.tab==="live"?"Ventes de Ferropolis et des joueurs":AV.tab==="sales"?"Tes ventes":"Tes offres"} · <button class="lnk2" data-gview>Voir les cartes en grand</button></span></div><div class="xpg">${list.map(gTile).join("")}</div></section>`):nf&&base.length?`<p class="note">Aucune vente ne correspond à ces filtres.</p>`:`<p class="note">${AV.tab==="live"?"Aucune vente en cours pour l'instant. Mets une de tes cartes en vente pour lancer le marché !":AV.tab==="sales"?"Tu n'as rien en vente.":"Tu n'as aucune offre en cours."}</p>`;
  const fo=document.activeElement&&document.activeElement.id==="aq"?[document.activeElement.selectionStart,document.activeElement.selectionEnd]:null;
  box.innerHTML=h;if(fo){const i=$("#aq");i.focus();try{i.setSelectionRange(fo[0],fo[1])}catch(e){}}
  names([...all.flatMap(a=>[a.seller,a.bidder]),...(S.mkt.hist||[]).map(x=>x.w)].filter(Boolean)).then(()=>{document.querySelectorAll("[data-who]").forEach(e=>e.textContent=who(e.dataset.who))})}
@@ -1505,6 +1514,14 @@ function xpTile(a){const c=C[a.card],q=qn(a),me=a.bidder===ME,nw=!own(c.id);
  <span class="xpr">${RN[c.rar]}${nw?` · <i>★ Nouveau</i>`:""}</span><span class="xpn">${q>1?`Lot ×${q} · `:""}${esc(short(c))}</span>
  <span class="xpp"><span><i class="coin"></i> ${fmt(a.bidder?a.bid:a.start)}</span><span class="cd" data-end="${a.ends}">${left(a.ends-Date.now())}</span></span>
  <span class="xps">${me?"Tu mènes":a.bidder?`${a.bids||1} offre${(a.bids||1)>1?"s":""}`:"Mise de départ"}</span></button>`}
+function gTile(a){const c=C[a.card],me=a.seller===ME,lead=a.bidder===ME,on=live(a),q=qn(a),nw=!own(c.id);
+ const st=!on?(a.bidder?(lead?"Remportée":`Vendue ${fmt(a.bid)}`):"Sans offre"):me?(a.bidder?`${a.bids||1} offre${(a.bids||1)>1?"s":""}`:"Aucune offre"):lead?"Tu mènes":S.mkt.bids[a.id]!==undefined?"Surenchéri":a.bidder?`${a.bids||1} offre${(a.bids||1)>1?"s":""}`:"Mise de départ";
+ const cls=lead||st==="Remportée"?" me":st==="Surenchéri"?" ko":"";
+ const tags=[nw?`<i class="gt nw">★ Nouveau</i>`:placed(c.id)?`<i class="gt sl">▣ +${fk(revWith(c,q)-slotRev(c))}/j</i>`:`<i class="gt has">✓ ×${own(c.id)}</i>`,q>1?`<i class="gt lot">Lot ×${q}</i>`:"",a.xp?`<i class="gt xp">⚡</i>`:""].join("");
+ return `<button class="xpt gx${cls}" data-aopen="${a.id}" style="--rc:var(--${c.rar==="C"?"mute":c.rar})" aria-label="Voir la vente de ${q>1?`un lot de ${q} `:""}${esc(short(c))}${nw?", carte que tu n'as pas encore":""}">
+ <span class="xpr">${RN[c.rar]} · ${c.kind==="gare"?"gare":c.type==="tram"?"tram":"ligne"}</span><span class="xpn">${esc(short(c))}</span><span class="gts">${tags}</span>
+ <span class="xpp"><span><i class="coin"></i> ${fmt(a.bidder?a.bid:a.start)}</span><span class="cd${on&&a.ends-Date.now()<H?" hot":""}" data-end="${a.ends}">${left(a.ends-Date.now())}</span></span>
+ <span class="xps">${st}${a.house?" · <b>Ferropolis</b>":me?"":` · <span data-who="${a.seller}">${esc(who(a.seller))}</span>`}</span></button>`}
 function aucTile(a){const c=C[a.card],me=a.seller===ME,lead=a.bidder===ME,on=live(a);
  const st=a.house&&on&&!a.bidder?"Officielle":!on?(a.bidder?(lead?"Remportée":`Vendue ${fmt(a.bid)}`):"Sans offre"):me?"Ta vente":lead?"Tu mènes":S.mkt.bids[a.id]!==undefined?"Surenchéri":"";
  const nw=!own(c.id);
@@ -1929,7 +1946,7 @@ function badgeGap(){const b=document.body;if(innerWidth>820){b.classList.remove(
  gap=Math.min(gap,120);b.classList.toggle("nbgap",gap>0);document.documentElement.style.setProperty("--nbgap",gap+"px")}
 setInterval(badgeGap,1500);addEventListener("resize",badgeGap);setTimeout(badgeGap,600);
 addEventListener("hashchange",()=>{if(cur()!=="carte"){MV={lv:"reg",dep:null};selId=null}window.scrollTo(0,0);render()});
-document.addEventListener("click",e=>{const t=e.target,a=t.closest("[data-mline],[data-tear],[data-skip],[data-next],[data-close],[data-again],[data-buy],[data-open],[data-prem],[data-wait],[data-collect],[data-daily],[data-cal],[data-calv],[data-choose],[data-quiz],[data-qtog],[data-qa],[data-qnext],[data-xgo],[data-swap],[data-swapto],[data-pick],[data-place],[data-unplace],[data-sell],[data-map],[data-mclose],[data-open-card],[data-trade],[data-guichet],[data-reg],[data-region],[data-group],[data-cback],[data-rf],[data-ach],[data-atab],[data-ahf],[data-arf],[data-areset],[data-aft],[data-asell],[data-asellc],[data-aopen],[data-acancel],[data-seen],[data-buyp],[data-pay],[data-unsub],[data-acct],[data-mz],[data-mlv],[data-mdep],[data-unlock],[data-wclaim],[data-goal],[data-goals],[data-lotw],[data-player],[data-ptab],[data-logout],[data-resend],[data-otheremail],.tc[data-id],.r[data-id],#map [data-id],#bRevDet,#bReset");
+document.addEventListener("click",e=>{const t=e.target,a=t.closest("[data-mline],[data-tear],[data-skip],[data-next],[data-close],[data-again],[data-buy],[data-open],[data-prem],[data-wait],[data-collect],[data-daily],[data-cal],[data-calv],[data-choose],[data-quiz],[data-qtog],[data-qa],[data-qnext],[data-xgo],[data-swap],[data-swapto],[data-pick],[data-place],[data-unplace],[data-sell],[data-map],[data-mclose],[data-open-card],[data-trade],[data-guichet],[data-reg],[data-region],[data-group],[data-cback],[data-rf],[data-ach],[data-atab],[data-ahf],[data-arf],[data-areset],[data-aft],[data-gview],[data-asell],[data-asellc],[data-aopen],[data-acancel],[data-seen],[data-buyp],[data-pay],[data-unsub],[data-acct],[data-mz],[data-mlv],[data-mdep],[data-unlock],[data-wclaim],[data-goal],[data-goals],[data-lotw],[data-player],[data-ptab],[data-logout],[data-resend],[data-otheremail],.tc[data-id],.r[data-id],#map [data-id],#bRevDet,#bReset");
  if(!a){if(t.id==="modal")closeModal();return}
  const d=a.dataset;
  if(a.id==="bRevDet"){$("#revDet").hidden=!$("#revDet").hidden;return}
@@ -1960,7 +1977,7 @@ document.addEventListener("click",e=>{const t=e.target,a=t.closest("[data-mline]
  if(d.rf!==undefined){CV.r=d.rf;collection();return}
  if(d.ach){claimAch(d.ach);return}
  if(d.ahf!==undefined){AV.hf=d.ahf;auctions();return}if(d.atab){AV.tab=d.atab;auctions();return}
- if(d.arf!==undefined){AV.r=d.arf;auctions();return}if(d.aft!==undefined){AV.open=!AV.open;auctions();return}if(d.areset!==undefined){Object.assign(AV,{r:"",k:"",o:"",f:"",v:"",reg:"",dep:"",q:""});auctions();return}
+ if(d.arf!==undefined){AV.r=d.arf;auctions();return}if(d.gview!==undefined){AV.big=!AV.big;auctions();return}if(d.aft!==undefined){AV.open=!AV.open;auctions();return}if(d.areset!==undefined){Object.assign(AV,{r:"",k:"",o:"",f:"",v:"",reg:"",dep:"",q:""});auctions();return}
  if(d.asell!==undefined){sellPicker();return}
  if(d.asellc){sellModal(d.asellc);return}
  if(d.aopen){aucModal(d.aopen);return}
