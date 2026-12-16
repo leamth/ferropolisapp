@@ -287,8 +287,14 @@ em.re0{background:#f3e2d3!important;color:#7a4317!important}em.re1{background:#e
 .auc.lot .aucc{isolation:isolate;margin:4px 8px 0 0}
 .lotw{position:relative}.lotw .lotb{bottom:auto;top:52%}
 .hasb{background:#fff;color:var(--mute);box-shadow:none;border:1px solid var(--line);transform:none;top:-7px;left:-5px;font-size:10px;letter-spacing:0;opacity:.9}
-.aft{display:none}
-@media (max-width:560px){.afs{grid-template-columns:1fr 1fr}.af select,.af input{font-size:16px}.afs .af.aq{grid-column:1}.aft{display:block;align-self:end;min-height:38px;border:1px solid var(--line);border-radius:10px;background:#fff;font:700 14px var(--fb);color:var(--ink)}.afs:not(.open) .af:not(.aq){display:none}}
+.afs{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.afs .af.aq{grid-column:1/-2}
+.aft{display:block;align-self:end;min-height:38px;border:1px solid var(--line);border-radius:10px;background:#fff;font:700 14px var(--fb);color:var(--ink);grid-column:-2/-1;grid-row:1}
+.afr{grid-column:1/-1;order:2}.afr .filters{margin:0}
+.afs .af:not(.aq){order:3}
+.afs:not(.open) .af:not(.aq),.afs:not(.open) .afr{display:none}
+.afs.open{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px}
+@media (max-width:560px){.afs{grid-template-columns:1fr 1fr}.af select,.af input{font-size:16px}.afs .af.aq{grid-column:1}.aft{grid-column:2}}
 </style>
 <section class="view" id="v-accueil">
  <div class="live2"><div id="board" class="board"></div></div>
@@ -588,6 +594,7 @@ button.chip{min-height:32px;padding:0 12px;border-radius:16px;box-shadow:none}
 .cd{font:700 12px var(--fm);color:var(--mute);white-space:nowrap}.cd.hot{color:#d6452f}
 .tag{display:inline-block;margin-top:6px;font:700 11px/1 var(--fm);letter-spacing:.04em;text-transform:uppercase;padding:4px 7px;border-radius:4px;background:#e2e9ec;color:var(--ink)}
 .tag.ok{background:var(--yel);color:var(--navy)}.tag.off{background:var(--navy);color:var(--yel)}
+.house.hc{padding:9px 14px;gap:6px 12px;font-size:13px;margin-bottom:10px}.house.hc .ht{margin:0}
 .house{display:flex;justify-content:space-between;gap:14px;align-items:center;background:var(--navy);color:#fff;border-radius:14px;padding:14px 18px;margin-bottom:14px;flex-wrap:wrap}.house .ht{font:700 11px var(--fm);letter-spacing:.1em;text-transform:uppercase;color:var(--yel);margin-bottom:3px}.tag.ko{background:#fde3df;color:#a3301f}
 .sim{background:#fff6dd;border:1px dashed #e0a800;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:16px}
 .pass{background:var(--navy);color:#fff;border-radius:16px;padding:20px 22px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;position:relative;overflow:hidden}
@@ -1468,7 +1475,7 @@ function auctions(){const box=$("#aucBox");if(!box)return;
  const ib=(S.mkt.inbox||[]);const unseen=ib.filter(x=>!x.seen);
  let h=`<h2 class="sec" style="margin-top:6px">Enchères <small>${MKT==="on"?"en direct":MKT==="wait"?"connexion…":"hors ligne"}</small></h2>`;
  if(MKT!=="on"&&MKT!=="wait")h+=`<div class="box" style="margin-bottom:14px"><b>Enchères momentanément indisponibles.</b> <span class="note">Vérifie ta connexion : la page réessaie toute seule.</span></div>`;
- if(MKT==="on"){const nx=(Math.floor(Date.now()/HSLOT)+1)*HSLOT,n=houseN(PLAYERS);h+=`<div class="house"><div><div class="ht">Ventes officielles Ferropolis</div><div><b>${PLAYERS}</b> joueur${PLAYERS>1?"s":""} inscrit${PLAYERS>1?"s":""} · <b>${n}</b> cartes mises en vente toutes les 6 h</div></div><div style="text-align:right"><div class="note" style="color:#a9bcc9">Prochain arrivage dans</div><div class="cd" style="color:var(--yel);font-size:15px" data-end="${nx}">${left(nx-Date.now())}</div></div></div>`}
+ if(MKT==="on"){const nx=(Math.floor(Date.now()/HSLOT)+1)*HSLOT,n=houseN(PLAYERS);h+=`<div class="house hc"><span class="ht">Ventes officielles</span><span><b>${n}</b> cartes toutes les 6 h · prochain arrivage dans <b class="cd" style="color:var(--yel)" data-end="${nx}">${left(nx-Date.now())}</b></span></div>`}
  if(MKT==="on"){const xs=Object.values(AUC).filter(a=>a.xp&&live(a)).sort((a,b)=>a.ends-b.ends);XPN=xs.length;
   h+=`<section class="xp"><div class="xph"><b>⚡ Guichet express</b><span>Une nouvelle carte chaque minute · ventes de 3 à 6 min</span></div>${xs.length?`<div class="xpl">${xs.map(xpTile).join("")}</div>`:`<p class="note" style="margin:6px 0 0;color:#a9bcc9">Le guichet ouvre dès que des joueurs sont en ligne : une nouvelle carte arrive chaque minute.</p>`}</section>`}
  if(unseen.length)h+=`<div class="box inbox"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${S.sub?"Dernières alertes":"Pendant ton absence"}</b><button data-seen>Marquer comme lu</button></div><ul>${unseen.slice(0,6).map(x=>`<li>${esc(x.m)}</li>`).join("")}</ul>${S.sub?"":`<p class="note" style="margin:6px 0 0">Avec le <a href="#boutique">Pass Contrôleur</a>, tu es alerté à l'instant où quelqu'un surenchérit.</p>`}</div>`;
@@ -1485,8 +1492,8 @@ function auctions(){const box=$("#aucBox");if(!box)return;
  const sel=(k,lab,opts)=>`<label class="af"><span>${lab}</span><select data-af="${k}">${opts.map(([v,t])=>`<option value="${esc(v)}"${AV[k]===v?" selected":""}>${esc(t)}</option>`).join("")}</select></label>`;
  h+=`<div class="filters" style="align-items:center"><button class="chip" data-atab="live" aria-pressed="${AV.tab==="live"}">En cours · ${lv.length}</button><button class="chip" data-atab="sales" aria-pressed="${AV.tab==="sales"}">Mes ventes · ${mine.length}</button><button class="chip" data-atab="bids" aria-pressed="${AV.tab==="bids"}">Mes offres · ${bids.length}</button><button class="chip" data-atab="hist" aria-pressed="${AV.tab==="hist"}">Historique${(S.mkt.hist||[]).length?` · ${(S.mkt.hist||[]).length}`:""}</button>
  <button class="yel" data-asell style="margin-left:auto"${MKT==="on"?"":" disabled"}>Vendre une carte</button></div>
- ${AV.tab==="hist"?histView():`<div class="filters">${["","C","N","R","E","L"].map(r=>`<button class="chip" data-arf="${r}" aria-pressed="${AV.r===r}" style="--rc:var(--${r||"mute"})">${r?`<i></i>${RN[r]}`:"Toutes"}</button>`).join("")}</div>
- <div class="afs${AV.open?" open":""}"><label class="af aq"><span>Rechercher</span><input id="aq" type="search" data-af="q" value="${esc(AV.q)}" placeholder="Gare, ligne, dépt…" autocomplete="off"></label><button class="aft" data-aft aria-expanded="${!!AV.open}">Filtres${[AV.k,AV.o,AV.f,AV.v,AV.reg,AV.dep].filter(Boolean).length?` · ${[AV.k,AV.o,AV.f,AV.v,AV.reg,AV.dep].filter(Boolean).length}`:""}${AV.so!=="end"?" · tri":""} <span aria-hidden="true">${AV.open?"▲":"▼"}</span></button>
+ ${AV.tab==="hist"?histView():`
+ <div class="afs${AV.open?" open":""}"><label class="af aq"><span>Rechercher</span><input id="aq" type="search" data-af="q" value="${esc(AV.q)}" placeholder="Gare, ligne, dépt…" autocomplete="off"></label><div class="afr"><div class="filters afrar">${["","C","N","R","E","L"].map(r=>`<button class="chip" data-arf="${r}" aria-pressed="${AV.r===r}" style="--rc:var(--${r||"mute"})">${r?`<i></i>${RN[r]}`:"Toutes"}</button>`).join("")}</div></div><button class="aft" data-aft aria-expanded="${!!AV.open}">Filtres${[AV.r,AV.k,AV.o,AV.f,AV.v,AV.reg,AV.dep].filter(Boolean).length?` · ${[AV.r,AV.k,AV.o,AV.f,AV.v,AV.reg,AV.dep].filter(Boolean).length}`:""}${AV.so!=="end"?" · tri":""} <span aria-hidden="true">${AV.open?"▲":"▼"}</span></button>
  ${sel("o","Ma collection",[["","Toutes les cartes"],["no",`Je ne l'ai pas${nNew?` (${nNew})`:""}`],["yes","Je l'ai déjà"],["slot","Sur mes emplacements"]])}
  ${sel("k","Type",[["","Gares et lignes"],["gare","Gares"],["ligne","Lignes de train"],["tram","Lignes de tram"]])}
  ${AV.tab==="sales"?"":sel("v","Vendeur",[["","Tous les vendeurs"],["house",`Ferropolis${base.some(a=>a.house)?` (${base.filter(a=>a.house).length})`:""}`],["player",`Joueurs${base.some(a=>!a.house)?` (${base.filter(a=>!a.house).length})`:""}`]])}
