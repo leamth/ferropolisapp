@@ -1337,6 +1337,8 @@ function alertMe(msg){S.mkt.inbox=[{m:msg,t:Date.now()},...(S.mkt.inbox||[])].sl
 function navBadge(){const n=(S.mkt.inbox||[]).filter(x=>!x.seen).length;document.querySelectorAll('[data-v="encheres"] .bdg').forEach(b=>{b.textContent=n;b.hidden=!n})}
 function syncMkt(){if(MKT!=="on"||MKTCACHE)return;const now=Date.now();let ch=false;
  for(const [aid,amt] of Object.entries(S.mkt.bids)){const a=AUC[aid];
+  if(PENDBID.has(aid))continue; // offre en cours d'envoi : la vente affichée n'est pas encore à jour
+  if(a&&a.bidder!==ME&&(!a.bidder||a.bid<amt))continue; // donnée pas encore rafraîchie : personne n'a fait mieux que nous
   if(!a){S.sil+=amt;delete S.mkt.bids[aid];ch=true;alertMe(`Une enchère a été retirée : tes ${fmt(amt)} jetons te sont rendus.`);continue}
   if(a.bidder!==ME){S.sil+=amt;delete S.mkt.bids[aid];ch=true;S.mkt.watch=S.mkt.watch||{};
    if(live(a))S.mkt.watch[aid]=[a.card,qn(a),amt];else histAdd("lost",a.card,qn(a),a.bid,a.bidder);
@@ -1350,6 +1352,7 @@ function syncMkt(){if(MKT!=="on"||MKTCACHE)return;const now=Date.now();let ch=fa
    delete S.mkt.sales[aid];ch=true;finish(aid,"seller")}}
  for(const [aid,[card,q,amt]] of Object.entries(S.mkt.watch||{})){const a=AUC[aid];
   if(S.mkt.bids[aid]!==undefined){delete S.mkt.watch[aid];ch=true;continue}
+  if(a&&a.bidder===ME){S.mkt.bids[aid]=a.bid;S.sil-=Math.min(S.sil,a.bid);delete S.mkt.watch[aid];ch=true;continue} // c'est toi qui mènes : on remet ton offre en place
   if(!a){histAdd("lost",card,q,0,null);delete S.mkt.watch[aid];ch=true;continue}
   if(!live(a)){if(a.bidder!==ME)histAdd("lost",card,q,a.bid,a.bidder);delete S.mkt.watch[aid];ch=true}}
  if(ch){save();if(!$("#modal").classList.contains("on")&&!$("#pack").classList.contains("on"))render();else header()}}
@@ -1539,15 +1542,17 @@ const houseN=p=>Math.min(30,3+Math.ceil(p/2));
 function houseRun(){}
 function houseClean(){}
 
+const PENDBID=new Set();
 async function placeBid(aid,amt){const a=AUC[aid];if(!a||MKT!=="on")return;amt=Math.floor(amt);const prev=S.mkt.bids[aid]||0;
  if(a.seller===ME)return toast("Tu ne peux pas enchérir sur ta propre vente.");
  if(!(amt>=minBid(a)))return toast(`L'offre minimale est de ${fmt(minBid(a))} jetons.`);
  if(S.sil+prev<amt)return toast(`Il te manque ${fmt(amt-S.sil-prev)} jetons.`);
  S.sil-=amt-prev;S.mkt.bids[aid]=amt;save();header();
- const {data,error}=await SB.rpc("place_bid",{p_id:aid,p_amount:amt});
+ PENDBID.add(aid);let data,error;try{({data,error}=await SB.rpc("place_bid",{p_id:aid,p_amount:amt}))}catch(e){error=e}
+ if(!error&&data)AUC[aid]=rowToAuc(Array.isArray(data)?data[0]:data);PENDBID.delete(aid);
  if(error){S.sil+=amt-prev;if(prev)S.mkt.bids[aid]=prev;else delete S.mkt.bids[aid];save();header();const m=error.message||"";
   return toast(/min:(\d+)/.test(m)?`Quelqu'un vient d'enchérir : l'offre minimale est maintenant ${fmt(+m.match(/min:(\d+)/)[1])}.`:/ended/.test(m)?"Trop tard : la vente est terminée.":/own/.test(m)?"Tu ne peux pas enchérir sur ta propre vente.":"L'offre n'a pas pu être enregistrée. Réessaie.")}
- if(data)AUC[aid]=rowToAuc(Array.isArray(data)?data[0]:data);bump("bid");save();cloudSave(true);closeModal();toast(`Offre de ${fmt(amt)} jetons placée : tu mènes !`);afterAuc()}
+ bump("bid");save();cloudSave(true);closeModal();toast(`Offre de ${fmt(amt)} jetons placée : tu mènes !`);afterAuc()}
 async function listCard(id,price,dur,q){if(MKT!=="on")return toast("Les enchères sont indisponibles pour l'instant.");
  price=Math.max(10,Math.floor(price||0));q=Math.max(1,Math.min(10,Math.floor(q||1)));if(!own(id))return;
  if(own(id)<q)return toast(`Tu n'as que ${own(id)} exemplaire${own(id)>1?"s":""} de cette carte.`);
