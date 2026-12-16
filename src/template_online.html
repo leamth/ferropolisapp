@@ -190,14 +190,19 @@ h2.sec small{font:700 13px var(--fb);color:var(--mute);text-transform:none}
 .xpp{display:flex;justify-content:space-between;align-items:center;font:700 15px var(--fm)}.xpp .cd{font-size:13px}
 .xps{font-size:12px;color:var(--mute)}.xpt.me .xps{color:#137a40;font-weight:700}
 .xpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;padding:10px 0 2px}
-.xpt.gx{flex:none}.xpt.ko{box-shadow:0 0 0 3px #d64532,0 3px 0 rgba(0,0,0,.25)}.xpt.ko .xps{color:#b42318;font-weight:700}
+.xpt.gx{flex:none;padding-top:0;overflow:hidden}
+.gph{display:block;position:relative;margin:0 -12px 4px;height:110px;background:linear-gradient(135deg,var(--rc),#0d2233);overflow:hidden}
+.gph img{width:100%;height:100%;object-fit:cover;display:block}
+.gph0{display:grid;place-items:center;height:100%;font-size:38px;opacity:.85}
+.gph i{position:absolute;right:8px;bottom:8px;font:800 13px var(--fm);font-style:normal;background:var(--navy);color:var(--yel);padding:3px 8px;border-radius:8px}
+.gph.lot::after{content:"";position:absolute;inset:6px 6px auto auto;width:0}.xpt.ko{box-shadow:0 0 0 3px #d64532,0 3px 0 rgba(0,0,0,.25)}.xpt.ko .xps{color:#b42318;font-weight:700}
 .gts{display:flex;flex-wrap:wrap;gap:4px;min-height:20px}
 .gt{font:800 10px/1 var(--fb);font-style:normal;letter-spacing:.03em;padding:4px 7px;border-radius:999px;background:#eef1f4;color:var(--mute)}
 .gt.nw{background:var(--yel);color:var(--ink)}.gt.sl{background:var(--navy);color:var(--yel)}.gt.lot{background:#e6ecff;color:#26408b}.gt.xp{background:var(--navy);color:var(--yel)}
 .xps b{color:var(--navy)}
 .lnk2{all:unset;cursor:pointer;text-decoration:underline;font-weight:700}.xph .lnk2{color:var(--yel)!important}
 .gvt{display:flex;justify-content:flex-end;margin:-4px 0 10px}
-@media (max-width:560px){.xpg{grid-template-columns:1fr 1fr;gap:8px}.xpt.gx{padding:9px 10px}.xpt.gx .xpn{font-size:14px;min-height:34px}.xpt.gx .xpp{font-size:14px}.xpt.gx .xpp .cd{font-size:11px}}
+@media (max-width:560px){.xpg{grid-template-columns:1fr 1fr;gap:8px}.xpt.gx{padding:0 10px 9px}.gph{margin:0 -10px 4px;height:92px}.xpt.gx .xpn{font-size:14px;min-height:34px}.xpt.gx .xpp{font-size:14px}.xpt.gx .xpp .cd{font-size:11px}}
 .xpb{position:absolute;bottom:8px;left:8px;z-index:3;background:var(--navy);color:var(--yel);font:800 10px var(--fb);padding:3px 8px;border-radius:999px;letter-spacing:.04em}
 /* Accueil : tableau + quiz */
 .live2{margin:4px 0 18px}
@@ -1526,6 +1531,7 @@ function gTile(a){const c=C[a.card],me=a.seller===ME,lead=a.bidder===ME,on=live(
  const cls=lead||st==="Remportée"?" me":st==="Surenchéri"?" ko":"";
  const tags=[nw?`<i class="gt nw">★ Nouveau</i>`:placed(c.id)?`<i class="gt sl">▣ +${fk(revWith(c,q)-slotRev(c))}/j</i>`:`<i class="gt has">✓ ×${own(c.id)}</i>`,q>1?`<i class="gt lot">Lot ×${q}</i>`:"",a.xp?`<i class="gt xp">⚡</i>`:""].join("");
  return `<button class="xpt gx${cls}" data-aopen="${a.id}" style="--rc:var(--${c.rar==="C"?"mute":c.rar})" aria-label="Voir la vente de ${q>1?`un lot de ${q} `:""}${esc(short(c))}${nw?", carte que tu n'as pas encore":""}">
+ <span class="gph${q>1?" lot":""}">${PH[c.id]?`<img src="${phSrc(c.id)}" alt="" loading="lazy">`:`<span class="gph0">${c.kind==="gare"?"🚉":c.type==="tram"?"🚊":"🛤️"}</span>`}${q>1?`<i>×${q}</i>`:""}</span>
  <span class="xpr">${RN[c.rar]} · ${c.kind==="gare"?"gare":c.type==="tram"?"tram":"ligne"}</span><span class="xpn">${esc(short(c))}</span><span class="gts">${tags}</span>
  <span class="xpp"><span><i class="coin"></i> ${fmt(a.bidder?a.bid:a.start)}</span><span class="cd${on&&a.ends-Date.now()<H?" hot":""}" data-end="${a.ends}">${left(a.ends-Date.now())}</span></span>
  <span class="xps">${st}${a.house?" · <b>Ferropolis</b>":me?"":` · <span data-who="${a.seller}">${esc(who(a.seller))}</span>`}</span></button>`}
