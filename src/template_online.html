@@ -180,6 +180,21 @@ h2.sec small{font:700 13px var(--fb);color:var(--mute);text-transform:none}
 .aucc{all:unset;display:block;cursor:pointer;position:relative}
 .newb,.hasb{position:absolute;top:-7px;left:-5px;z-index:3;padding:3px 9px;border-radius:999px;font:800 11px/1.3 var(--fb);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 2px 0 var(--ink);border:2px solid var(--ink);transform:rotate(-6deg)}
 .newb{background:var(--yel);color:var(--ink)}
+.hintro{margin:0 0 14px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.hcard{all:unset;cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.hcard:focus-visible{outline:3px solid var(--yel)}.hcard.mine{box-shadow:0 0 0 3px #1f9d55}
+.hph{position:relative;display:block;height:130px;background:linear-gradient(135deg,#6b5a45,#2b2118);overflow:hidden}.hph img{width:100%;height:100%;object-fit:cover;display:block}
+.hph.big{height:auto;aspect-ratio:16/9;border-radius:12px}
+.hlv{position:absolute;left:8px;bottom:8px;background:rgba(13,34,51,.85);color:var(--yel);font:800 11px var(--fb);letter-spacing:.04em;text-transform:uppercase;padding:4px 8px;border-radius:999px}
+.hbd{display:flex;flex-direction:column;gap:5px;padding:10px 12px 12px}.hrg{font:700 11px var(--fb);color:var(--mute);text-transform:uppercase;letter-spacing:.04em}.hn{font-size:15px;line-height:1.25}
+.hst{display:inline-flex;gap:3px}.hst i{width:14px;height:6px;border-radius:3px;background:#dfe4e8}.hst i.on{background:#c88a00}
+.hbar{height:8px;border-radius:4px;background:#eef1f4;overflow:hidden}.hbar i{display:block;height:100%;background:linear-gradient(90deg,#8a6a3a,#c88a00)}.hbar.done i{background:#1f9d55}
+.hft{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:2px}
+.hlv5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}.hlv5 span{background:#f3f5f7;border-radius:10px;padding:6px;font-size:11px;display:flex;flex-direction:column;gap:2px;color:var(--mute)}.hlv5 span.on{background:#fff3cc;color:var(--ink)}.hlv5 small{font:700 11px var(--fm)}
+.hgs{display:flex;flex-wrap:wrap;gap:6px}.hgs span{background:#f3f5f7;border-radius:999px;padding:4px 10px;font-size:13px;display:flex;gap:6px;align-items:baseline}.hgs small{color:var(--mute);font-size:11px}
+.hmc{margin:0;padding-left:20px}.hmc li{display:flex;justify-content:space-between;gap:10px;padding:3px 0}.hmc b{font-family:var(--fm)}
+@media (max-width:560px){.hlv5{grid-template-columns:repeat(3,1fr)}}
 .ndot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--yel);margin-left:8px;vertical-align:middle;box-shadow:0 0 0 2px var(--navy)}
 .nban{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-left:5px solid var(--yel);border-radius:12px;padding:10px 14px;margin:0 0 12px}
 .nbx{flex:1;display:flex;flex-direction:column;min-width:0}.nbx span{font-size:12px;color:var(--mute)}
@@ -992,7 +1007,7 @@ const bestFor=i=>{const r=SLOTR[i];return ACT.filter(c=>c.rar===r&&own(c.id)&&!p
 // Rendements décroissants : 1→×1, 2→×1,8, 3→×2,5, 5→×3,5, 8→×4,5, 12→×5,5, puis +0,2 par exemplaire
 const CPM=[1,1,1.8,2.5,3,3.5,3.83,4.17,4.5,4.75,5,5.25,5.5];const copyMult=n=>n<=1?1:n<CPM.length?CPM[n]:5.5+0.2*(n-12);
 function slotRev(c){let v=c.base*copyMult(own(c.id))*role(c)[1];if(c.kind==="ligne"){if(c.pat)v*=1.25;if(complete(c))v*=1.5}if(inLotw(c))v*=2;return v*(1+explo()/100)}
-const rate=()=>S.slots.reduce((a,id)=>a+(id&&C[id]?slotRev(C[id]):0),0);
+const rate=()=>S.slots.reduce((a,id)=>a+(id&&C[id]?slotRev(C[id]):0),0)+herRate();
 const chest=()=>Math.min(rate(),S.bank+rate()*Math.min(DAY,S.t-S.chestFrom)/DAY);
 function settle(){S.bank=chest();S.chestFrom=S.t}
 function tick(){const now=Date.now();S.t+=(now-S.real)*S.speed;S.real=now;
@@ -1164,6 +1179,48 @@ function claimGoal(k){S.goals=S.goals||{};if(S.goals[k])return;
  if(k.startsWith("l:")){const c=C[k.slice(2)];if(!c||!complete(c))return;toast(goalMsg(grantLine(c)))}
  else{const d=k.slice(2);if(!depCards(d).every(c=>own(c.id)))return;toast(goalMsg(grantDep(d)))}
  save();render()}
+// ===== Patrimoine ferroviaire : chantiers collectifs de rénovation des lignes fermées =====
+let HER={},HEROWN={},HERON=true;const LVN=["En ruine","Déblayée","Voie refaite","Gares restaurées","Matériel rénové","Remise en service"],LVM=[0,1,2.5,5,9,15],LVT=[0,1,3,7,15,30];
+const hSize=h=>Math.max(1,h.g.length),hPrice=h=>1500+500*hSize(h),hUnit=h=>8000+2500*hSize(h),hBase=h=>80+40*hSize(h);
+const hFund=h=>(HER[h.id]||0),hLevel=h=>{const f=hFund(h),u=hUnit(h);let l=0;for(let i=1;i<6;i++)if(f>=LVT[i]*u)l=i;return l};
+const hMine=h=>HEROWN[h.id]&&HEROWN[h.id][ME];const hGiven=h=>(hMine(h)||{}).g||0;
+const hRev=h=>hMine(h)?hBase(h)*LVM[hLevel(h)]*(1+Math.min(1,hGiven(h)/100000)):0;
+const herList=()=>(typeof HERI==="undefined"?[]:HERI).filter(h=>OPENREG.includes(h.reg)).sort((a,b)=>REGION_ORDER.indexOf(a.reg)-REGION_ORDER.indexOf(b.reg)||b.g.length-a.g.length);
+function herRate(){return herList().reduce((a,h)=>a+hRev(h),0)}
+const hPh=h=>h.ph||null;
+const hImg=(p,lv)=>p?`<img src="${/^https:\/\/upload\.wikimedia\.org\//.test(p[3])?p[3]:""}" alt="" loading="lazy" referrerpolicy="no-referrer" style="filter:${lv>=5?"none":lv>=3?"saturate(.6)":"grayscale(1) sepia(.35) contrast(.95)"}">`:`<span class="gph0">🏚️</span>`;
+async function herLoad(){if(!SB||!HERON)return;const a=await SB.from("heritage").select("site,fund");if(a.error){if(/heritage|relation|schema cache/i.test(a.error.message||""))HERON=false;return}
+ HER={};(a.data||[]).forEach(r=>HER[r.site]=+r.fund||0);const b=await SB.from("heritage_owners").select("site,user_id,given");HEROWN={};(b.data||[]).forEach(r=>{(HEROWN[r.site]=HEROWN[r.site]||{})[r.user_id]={g:+r.given||0}});
+ if(cur()==="collection"&&(CV.lv==="heri"||CV.lv==="regions"))collection();if(!herLoad.ch){herLoad.ch=1;SB.channel("heritage").on("postgres_changes",{event:"*",schema:"public",table:"heritage"},p=>{if(p.new&&p.new.site){HER[p.new.site]=+p.new.fund||0;if(cur()==="collection"&&CV.lv==="heri")collection()}}).subscribe();setInterval(herLoad,180e3)}}
+async function herBuy(id){const h=herList().find(x=>x.id===id);if(!h||hMine(h))return;if(!ACCOUNT||!SB)return toast("Connecte-toi pour participer aux chantiers.");
+ const pr=hPrice(h);if(S.sil<pr)return toast(`Il te faut ${fmt(pr)} jetons pour acheter cette ligne en ruine.`);
+ const {error}=await SB.rpc("heritage_buy",{p_site:id});if(error)return toast(/heritage_buy|function|schema cache/i.test(error.message||"")?"Le patrimoine ouvre très bientôt !":"Achat impossible pour l'instant. Réessaie.");
+ S.sil-=pr;settle();(HEROWN[id]=HEROWN[id]||{})[ME]={g:0};save();cloudSave(true);toast(`Tu possèdes la ${h.n} (en ruine). Verse des jetons au chantier pour la rénover !`);collection();if($("#modal").classList.contains("on"))herModal(id)}
+async function herGive(id,amt){const h=herList().find(x=>x.id===id);if(!h||!hMine(h))return;amt=Math.floor(amt);if(!(amt>=100))return toast("100 jetons minimum.");if(S.sil<amt)return toast("Tu n'as pas assez de jetons.");
+ const before=hLevel(h);const {data,error}=await SB.rpc("heritage_give",{p_site:id,p_amount:amt});if(error)return toast("Le versement n'a pas pu être enregistré. Réessaie.");
+ settle();S.sil-=amt;HER[id]=+data||hFund(h)+amt;HEROWN[id][ME].g=hGiven(h)+amt;save();cloudSave(true);const after=hLevel(h);
+ if(after>before){toast(after>=5?`🎉 La ${h.n} est remise en service grâce à toi !`:`🔨 La ${h.n} passe au niveau ${after} : ${LVN[after]} !`);postEvt("renov",null,after,h.n)}else toast(`Merci ! +${fmt(amt)} jetons pour le chantier.`);
+ if(cur()==="collection")collection();if($("#modal").classList.contains("on"))herModal(id)}
+function herBar(h){const l=hLevel(h),u=hUnit(h),f=hFund(h);if(l>=5)return `<div class="hbar done"><i style="width:100%"></i></div><div class="note">Ligne remise en service !</div>`;const a=LVT[l]*u,b=LVT[l+1]*u;return `<div class="hbar"><i style="width:${Math.min(100,100*(f-a)/(b-a))}%"></i></div><div class="note">${fmt(f)} / ${fmt(b)} jetons pour le niveau ${l+1} · ${LVN[l+1]}</div>`}
+const hStars=l=>`<span class="hst" aria-label="Niveau ${l} sur 5">${[1,2,3,4,5].map(i=>`<i class="${i<=l?"on":""}"></i>`).join("")}</span>`;
+function heriHTML(){const L=herList();const mine=L.filter(hMine);
+ return `<button class="back" data-cback>‹ Mes régions</button><h2 class="sec" style="margin-top:4px">Patrimoine <small>${L.length} lignes fermées à rénover ensemble</small></h2>
+ <div class="box hintro"><p style="margin:0">Ces lignes n'accueillent plus de voyageurs. <b>Achète une ligne « en ruine »</b>, puis <b>verse des jetons à son chantier</b> : la cagnotte est <b>commune à tous ses propriétaires</b>. À chaque niveau atteint (5 au total), la ligne rapporte davantage à <b>tous</b> ses propriétaires, et chacun gagne en plus +1 % par tranche de 1 000 jetons qu'il a versés (jusqu'à +100 %).</p>
+ <div class="note" style="margin-top:8px">${mine.length?`Tu possèdes ${mine.length} ligne${mine.length>1?"s":""} · <b>+${fmt(herRate())} jetons / jour</b>`:"Tu ne possèdes encore aucune ligne historique."}${HERON?"":" · <b>Ouverture très bientôt.</b>"}</div></div>
+ <div class="hgrid">${L.map(h=>{const l=hLevel(h),m=hMine(h),own=Object.keys(HEROWN[h.id]||{}).length;return `<button class="hcard${m?" mine":""} l${l}" data-heri="${h.id}"><span class="hph">${hImg(hPh(h),l)}<span class="hlv">${LVN[l]}</span></span>
+  <span class="hbd"><span class="hrg">${esc(REG[h.reg])} · ${h.g.length} gare${h.g.length>1?"s":""}</span><b class="hn">${esc(h.n)}</b>${hStars(l)}${herBar(h)}
+  <span class="hft"><span>${own} propriétaire${own>1?"s":""}</span><span>${m?`<b style="color:#137a40">+${fmt(hRev(h))}/j</b>`:`<i class="coin"></i> ${fmt(hPrice(h))}`}</span></span></span></button>`}).join("")}</div>`}
+function herModal(id){const h=herList().find(x=>x.id===id);if(!h)return;const l=hLevel(h),m=hMine(h),O=Object.entries(HEROWN[h.id]||{}).sort((a,b)=>b[1].g-a[1].g);
+ names(O.map(x=>x[0])).then(()=>{});const p=hPh(h);
+ openModal(`<div class="hmod"><div class="hph big">${hImg(p,l)}<span class="hlv">${LVN[l]}</span></div>${p?`<p class="credit">Photo : ${esc(p[0])} · ${esc(p[1])} · <a href="${esc(p[2])}" target="_blank" rel="noopener">Wikimedia Commons</a></p>`:""}
+ <h3 style="margin:8px 0 2px">${esc(h.n)}</h3><div class="note">${esc(REG[h.reg])} · ligne fermée aux voyageurs${h.st&&h.st.length?" ("+esc(h.st.slice(0,2).join(", ").toLowerCase())+")":""}</div>
+ <div style="margin:10px 0">${hStars(l)} <b>Niveau ${l} / 5</b> · ${LVN[l]}</div>${herBar(h)}
+ <div class="hlv5">${LVN.slice(1).map((n,i)=>`<span class="${i+1<=l?"on":""}"><b>${i+1}</b> ${n}<small>${fmt(hBase(h)*LVM[i+1])}/j</small></span>`).join("")}</div>
+ ${m?`<div class="box" style="margin:12px 0"><div><b>Ton chantier</b> · tu as versé ${fmt(hGiven(h))} jetons (bonus +${Math.min(100,Math.floor(hGiven(h)/1000))} %) · revenu <b>+${fmt(hRev(h))}/jour</b></div>
+  ${l<5?`<div class="acts" style="margin-top:10px">${[1000,5000,20000].map(v=>`<button data-hgive="${h.id}" data-amt="${v}" ${S.sil<v?"disabled":""}>+${fk(v)}</button>`).join("")}<form data-hgf="${h.id}" style="display:flex;gap:6px"><input name="a" type="number" min="100" step="100" placeholder="Montant" style="width:110px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 8px"><button class="yel">Verser</button></form></div>`:`<p class="note">La ligne est entièrement rénovée. Bravo à tous les mécènes !</p>`}</div>`
+ :`<div class="box" style="margin:12px 0"><p style="margin:0 0 10px">Achète cette ligne en ruine pour participer à sa rénovation et toucher ses revenus.</p><button class="yel" data-hbuy="${h.id}" ${S.sil<hPrice(h)?"disabled":""}>Acheter pour ${fmt(hPrice(h))} jetons</button></div>`}
+ <h4 style="margin:14px 0 6px">Gares de la ligne</h4><div class="hgs">${h.g.map(g=>`<span>${esc(g[1])}<small>${esc(g[2])}</small></span>`).join("")}</div>
+ <h4 style="margin:14px 0 6px">Mécènes</h4>${O.length?`<ol class="hmc">${O.slice(0,8).map(([u,o])=>`<li><span data-who="${u}">${esc(u===ME?"Toi":who(u))}</span><b>${fmt(o.g)}</b></li>`).join("")}</ol>`:`<p class="note">Personne n'a encore acheté cette ligne. Sois le premier !</p>`}</div>`)}
 function goalsHTML(){const g=S.goals||{};const pr=a=>a.filter(c=>own(c.id)).length;
  const deps=goalDeps().map(d=>{const cs=depCards(d);return {k:"d:"+d,label:d,cs,got:pr(cs),n:cs.length,rew:`+${fk(DEP_REW)} + ★`}});
  const lines=goalLines().map(c=>{const cs=c.gares.map(x=>C[x]).filter(Boolean);return {k:"l:"+c.id,label:short(c),cs,got:pr(cs),n:cs.length,rew:`+${fk(GOAL_LINE(c))}${c.gares.length>=BIGLINE?" + ★":""}`,bonus:true}});
@@ -1258,8 +1315,10 @@ function colGroups(){const A=CV.reg?ACT.filter(c=>c.reg===CV.reg):ACT;const deps
  return [["all","Toutes les cartes","★",A],["lignes","Lignes ferroviaires","≡",A.filter(c=>c.kind==="ligne"&&c.type!=="tram")],...(tr.length?[["tram","Trams de Bordeaux","T",tr]]:[]),...deps.map(d=>["d:"+d,d,DEPNUM[d]||"",A.filter(c=>c.kind==="gare"&&c.dep===d)])]}
 function collection(){quizCard();const el=$("#colMain");const pct=a=>a.length?a.filter(c=>own(c.id)).length/a.length:0;
  if(CV.lv==="goals"){el.innerHTML=goalsHTML();return}
+ if(CV.lv==="heri"){el.innerHTML=heriHTML();if(!herLoad.t||Date.now()-herLoad.t>30000){herLoad.t=Date.now();herLoad()}return}
  if(CV.lv==="regions"){const gr=goalsReady();
-  el.innerHTML=`<div class="box xch" data-goals><span class="ic" style="background:var(--yel)">★</span><span style="flex:1"><b>Objectifs de collection</b><br><span class="note">Lignes et départements à compléter${gr?` · <b style="color:var(--red)">${gr} récompense${gr>1?"s":""} à récupérer</b>`:""}</span></span><span>›</span></div>
+  el.innerHTML=`<div class="box xch" data-heril><span class="ic" style="background:var(--navy);color:var(--yel)">🏚️</span><span style="flex:1"><b>Patrimoine ferroviaire</b><br><span class="note">Rénove ensemble les lignes fermées${herRate()?` · <b style="color:#137a40">+${fmt(herRate())}/j</b>`:""}</span></span><span>›</span></div>
+  <div class="box xch" data-goals><span class="ic" style="background:var(--yel)">★</span><span style="flex:1"><b>Objectifs de collection</b><br><span class="note">Lignes et départements à compléter${gr?` · <b style="color:var(--red)">${gr} récompense${gr>1?"s":""} à récupérer</b>`:""}</span></span><span>›</span></div>
   <h2 class="sec">Mes régions <small>Les nouvelles régions sont ouvertes pour tous les joueurs par l'équipe Ferropolis</small></h2>
   <div class="regs">${REGION_ORDER.map(r=>{const open=S.open.includes(r),data=DATA_REG.includes(r),cs=ALL.filter(c=>c.reg===r);
    if(open)return `<button class="rg" data-reg="${r}"><span class="im">${imgOf(({NAQ:"g:87581009",ARA:"g:87723197"})[r]||(cs.filter(c=>c.kind==="gare"&&PH[c.id]).sort((a,b)=>b.m-a.m)[0]||{}).id||"g:87581009")}</span><span class="tx"><h4>${esc(REG[r])}</h4><span class="note">${cs.filter(c=>own(c.id)).length} / ${cs.length} cartes</span><span class="bar" style="display:block"><i style="width:${100*pct(cs)}%;background:var(--yel)"></i></span><span class="note" style="font-weight:700">${Math.round(100*pct(cs))} %</span></span></button>`;
@@ -1427,6 +1486,7 @@ function succes(){const done=ACH.filter(a=>S.ach[a[0]]).length;$("#achCount").te
 // ===== Nouveautés (journal des mises à jour, du plus récent au plus ancien) =====
 // id croissant ; "if" : n'affiche l'entrée que si la condition est vraie (ex. région ouverte)
 const NEWS=[
+ {id:13,d:"17 décembre 2026",t:"Patrimoine ferroviaire : rénovez ensemble les lignes fermées",l:["Nouveau dans Collection : les lignes qui n'accueillent plus de voyageurs, de la Creuse au Lyonnais.","Achète une ligne « en ruine », puis verse des jetons à son chantier : la cagnotte est commune à tous ses propriétaires.","5 niveaux de rénovation, jusqu'à la remise en service : à chaque niveau, la ligne rapporte davantage à tous ses propriétaires.","Plus tu verses, plus ton propre revenu sur la ligne augmente (+1 % par tranche de 1 000 jetons, jusqu'à +100 %)."]},
  {id:12,d:"17 décembre 2026",t:"Rééquilibrage de l'économie",l:["Chaque exemplaire supplémentaire d'une carte rapporte un peu moins que le précédent : ×1,8 pour 2 exemplaires, ×2,5 pour 3, ×3,5 pour 5, ×4,5 pour 8, ×5,5 pour 12.","Les cartes valent plus cher : cote Éco 300, Premium 700, Affaires 2 000, Première 6 000, Grand Luxe 20 000.","Guichet express à partir de 70 % de la cote, ventes officielles à partir de 90 %.","Tes jetons déjà gagnés sont conservés."]},
  {id:11,d:"16 décembre 2026",t:"Bienvenue en Auvergne-Rhône-Alpes !",if:()=>OPENREG.includes("ARA"),l:["326 nouvelles gares et 33 lignes à collectionner, de Lyon-Part-Dieu au Mont-Blanc Express.","La Carte montre maintenant la France : touche une région pour explorer ses départements.","Les wagons, les enchères et le quiz incluent les cartes des deux régions."]},
  {id:10,d:"16 décembre 2026",t:"Guichet express, Tableau des départs et quiz",l:["⚡ Guichet express : une nouvelle carte en vente chaque minute, pour 3 à 6 minutes.","🚉 Tableau des départs en direct sur l'Accueil : tirages rares, titres, ventes adjugées.","🎯 « Quelle est cette gare ? » dans Collection : reconnais la gare sur la photo, +20 jetons par bonne réponse et un wagon offert tous les 5 bons coups d'affilée."]},
@@ -1682,7 +1742,7 @@ async function signup(f){const p=f.elements.pseudo.value.trim().replace(/\s+/g,"
  PROFILES[ME]={pseudo:p,color:col,since:Date.now()};PLAYERS++;ACCOUNT=true;S.speed=1;if(SREV===null&&!LEGACY)SREV=0;cloudSave(true);startGame();toast(`Bienvenue ${p} ! Tes premiers wagons t'attendent.`)}
 // ===== Tableau des départs =====
 let EVT=[],EVTON=true,EVSEEN=0;
-async function postEvt(kind,card,n){if(!ACCOUNT||!SB||!EVTON)return;try{const {error}=await SB.rpc("post_event",{p_kind:kind,p_card:card||null,p_n:n||0});if(error&&/post_event|function|schema cache/i.test(error.message||""))EVTON=false}catch(e){}}
+async function postEvt(kind,card,n,txt){if(!ACCOUNT||!SB||!EVTON)return;try{const {error}=await SB.rpc("post_event",txt?{p_kind:kind,p_card:card||null,p_n:n||0,p_txt:txt}:{p_kind:kind,p_card:card||null,p_n:n||0});if(error&&/post_event|function|schema cache/i.test(error.message||""))EVTON=false}catch(e){}}
 async function loadEvents(){if(!SB)return;const {data,error}=await SB.from("events").select("*").order("at",{ascending:false}).limit(25);if(error){if(/events|relation|schema cache/i.test(error.message||""))EVTON=false;return}EVT=data||[];if(!EVSEEN)EVSEEN=EVT.length?EVT[0].id:0;board()}
 function startEvents(){if(!SB||startEvents.done)return;startEvents.done=true;loadEvents();
  SB.channel("events").on("postgres_changes",{event:"INSERT",schema:"public",table:"events"},p=>{if(p.new&&!EVT.some(e=>e.id===p.new.id)){EVT=[p.new,...EVT].slice(0,25);board()}}).subscribe();setInterval(loadEvents,180e3)}
@@ -1691,6 +1751,7 @@ function evtMsg(e){const c=e.card&&C[e.card],nm=c?esc(short(c)):"une carte",p=`<
  return e.kind==="tirage"?`${p} ${e.user_id===ME?"as":"a"} tiré <span class="dpc" style="--rc:var(--${c?c.rar:"E"})">${c&&c.rar==="L"?"★ ":""}${nm}</span>`
  :e.kind==="titre"?`${p} ${e.user_id===ME?"deviens":"devient"} <b>${c?RNAMES(c)[2]:"chef"}</b> de ${nm}`
  :e.kind==="adjuge"?`${nm} adjugé à ${p} pour ${fmt(e.n)} jetons`
+ :e.kind==="renov"?(e.n>=5?`🎉 ${p} ${e.user_id===ME?"remets":"remet"} en service la <b>${esc(e.txt||"ligne")}</b> !`:`🔨 La <b>${esc(e.txt||"ligne")}</b> passe au niveau ${e.n} (${LVN[e.n]||""}) grâce à ${p}`)
  :e.kind==="quiz"?`${p} ${e.user_id===ME?"enchaînes":"enchaîne"} ${e.n} bonnes réponses à « Quelle est cette gare ? »`:""}
 let BOARDX="";
 function board(){const b=$("#board");if(!b)return;
@@ -1733,7 +1794,7 @@ function quizAnswer(id){if(!QZ||QZ.done)return;QZ.done=true;clearInterval(QZ.iv)
  else{msg=`${id?"Raté":"Temps écoulé"} : c'était <b>${esc(short(c))}</b> (${esc(c.dep)}).${q.st>=2?` Ta série de ${q.st} s'arrête.`:""}`;q.st=0}
  save();quizCard();const r=$("#qres");if(r)r.innerHTML=`<div class="qmsg ${ok?"ok":"ko"}">${msg}</div><div class="acts" style="margin-top:10px">${q.n<QMAX?`<button class="yel" data-qnext>Question suivante</button>`:`<span class="note">Plus de questions pour cette heure.</span>`}${own(c.id)?`<button data-id="${c.id}">Voir ma carte</button>`:""}</div>`}
 
-function startGame(){ACCOUNT=true;$("#gate").classList.remove("on");acctPill();startMarket();socialStart();render();syncRoles();startEvents();if(!startGame.iv)startGame.iv=setInterval(()=>{if(ACCOUNT&&!document.hidden)syncRoles()},120000)}
+function startGame(){ACCOUNT=true;$("#gate").classList.remove("on");acctPill();startMarket();socialStart();render();syncRoles();startEvents();herLoad();if(!startGame.iv)startGame.iv=setInterval(()=>{if(ACCOUNT&&!document.hidden)syncRoles()},120000)}
 async function repseudo(f){const p=f.elements.np.value.trim().replace(/\s+/g," ");const err=$("#gerr2");
  if(!/^[\p{L}\p{N} _.\-]{3,20}$/u.test(p)){err.textContent="Pseudo : 3 à 20 lettres, chiffres, espaces, points, tirets.";return}
  const {error}=await SB.from("profiles").update({pseudo:p}).eq("id",ME);
@@ -1998,7 +2059,7 @@ function badgeGap(){const b=document.body;if(innerWidth>820){b.classList.remove(
  gap=Math.min(gap,120);b.classList.toggle("nbgap",gap>0);document.documentElement.style.setProperty("--nbgap",gap+"px")}
 setInterval(badgeGap,1500);addEventListener("resize",badgeGap);setTimeout(badgeGap,600);
 addEventListener("hashchange",()=>{if(cur()!=="carte"){MV={lv:"reg",dep:null};selId=null}window.scrollTo(0,0);render()});
-document.addEventListener("click",e=>{const t=e.target,a=t.closest("[data-mline],[data-tear],[data-skip],[data-next],[data-close],[data-again],[data-buy],[data-open],[data-prem],[data-wait],[data-collect],[data-daily],[data-cal],[data-calv],[data-choose],[data-quiz],[data-qtog],[data-qa],[data-qnext],[data-xgo],[data-swap],[data-swapto],[data-pick],[data-place],[data-unplace],[data-sell],[data-map],[data-mclose],[data-open-card],[data-trade],[data-guichet],[data-reg],[data-region],[data-group],[data-cback],[data-rf],[data-ach],[data-atab],[data-ahf],[data-arf],[data-areset],[data-aft],[data-gview],[data-asell],[data-asellc],[data-aopen],[data-acancel],[data-seen],[data-buyp],[data-pay],[data-unsub],[data-acct],[data-mz],[data-mlv],[data-mreg],[data-mdep],[data-unlock],[data-wclaim],[data-goal],[data-goals],[data-lotw],[data-player],[data-ptab],[data-logout],[data-resend],[data-otheremail],.tc[data-id],.r[data-id],#map [data-id],#bRevDet,#bReset");
+document.addEventListener("click",e=>{const t=e.target,a=t.closest("[data-mline],[data-tear],[data-skip],[data-next],[data-close],[data-again],[data-buy],[data-open],[data-prem],[data-wait],[data-collect],[data-daily],[data-cal],[data-calv],[data-choose],[data-quiz],[data-qtog],[data-qa],[data-qnext],[data-xgo],[data-swap],[data-swapto],[data-pick],[data-place],[data-unplace],[data-sell],[data-map],[data-mclose],[data-open-card],[data-trade],[data-guichet],[data-reg],[data-region],[data-group],[data-cback],[data-heril],[data-heri],[data-hbuy],[data-hgive],[data-rf],[data-ach],[data-atab],[data-ahf],[data-arf],[data-areset],[data-aft],[data-gview],[data-asell],[data-asellc],[data-aopen],[data-acancel],[data-seen],[data-buyp],[data-pay],[data-unsub],[data-acct],[data-mz],[data-mlv],[data-mreg],[data-mdep],[data-unlock],[data-wclaim],[data-goal],[data-goals],[data-lotw],[data-player],[data-ptab],[data-logout],[data-resend],[data-otheremail],.tc[data-id],.r[data-id],#map [data-id],#bRevDet,#bReset");
  if(!a){if(t.id==="modal")closeModal();return}
  const d=a.dataset;
  if(a.id==="bRevDet"){$("#revDet").hidden=!$("#revDet").hidden;return}
@@ -2042,7 +2103,7 @@ document.addEventListener("click",e=>{const t=e.target,a=t.closest("[data-mline]
  if(d.unlock){unlockSlot(+d.unlock);return}
  if(d.wclaim){claimWeek(d.wclaim);return}
  if(d.goal){claimGoal(d.goal);return}
- if(d.goals!==undefined){CV={lv:"goals",key:null,q:"",r:"",o:""};collection();window.scrollTo(0,0);return}
+ if(d.heril!==undefined){CV={lv:"heri",key:null,q:"",r:"",o:""};collection();window.scrollTo(0,0);return}if(d.heri){herModal(d.heri);return}if(d.hbuy){herBuy(d.hbuy);return}if(d.hgive){herGive(d.hgive,+d.amt);return}if(d.goals!==undefined){CV={lv:"goals",key:null,q:"",r:"",o:""};collection();window.scrollTo(0,0);return}
  if(d.lotw!==undefined){lotwModal();return}
  if(d.player){playerModal(d.player);return}
  if(d.ptab){PTAB=d.ptab;if(PTAB==="lb")loadLB();succes();return}
@@ -2054,7 +2115,7 @@ document.addEventListener("click",e=>{const t=e.target,a=t.closest("[data-mline]
  if(d.unsub!==undefined){S.sub=false;save();toast("Pass Contrôleur résilié.");shop();return}
  if(d.id){if(a.closest("#map")){selId=d.id;map()}if(own(d.id))detail(d.id);else toast(C[d.id]?`${C[d.id].kind==="ligne"?short(C[d.id]):C[d.id].name} : pas encore dans ta collection. Continue d'ouvrir des wagons !`:"Carte encore inconnue : continue d'ouvrir des wagons !");return}});
 addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();if($("#pack").classList.contains("on")){$("#pack").classList.remove("on");render()}}if((e.key===" "||e.key==="Enter"||e.key==="ArrowRight")&&$("#pack").classList.contains("on")&&REV&&REV.i<REV.list.length){e.preventDefault();if(REV.stage==="pack")tearDone();else{REV.i++;packRender()}}});
-document.addEventListener("submit",e=>{const f=e.target;if(f.dataset.abid){e.preventDefault();placeBid(f.dataset.abid,+f.querySelector("input").value)}if(f.id==="signup"){e.preventDefault();signup(f)}if(f.id==="f-email"){e.preventDefault();emailStep(f)}if(f.id==="f-code"){e.preventDefault();codeStep(f)}if(f.id==="repseudo"){e.preventDefault();repseudo(f)}if(f.dataset.alist){e.preventDefault();listCard(f.dataset.alist,+f.elements.p.value,+f.elements.d.value,f.elements.q?+f.elements.q.value:1)}});
+document.addEventListener("submit",e=>{const f=e.target;if(f.dataset.hgf){e.preventDefault();herGive(f.dataset.hgf,+f.elements.a.value);return}if(f.dataset.abid){e.preventDefault();placeBid(f.dataset.abid,+f.querySelector("input").value)}if(f.id==="signup"){e.preventDefault();signup(f)}if(f.id==="f-email"){e.preventDefault();emailStep(f)}if(f.id==="f-code"){e.preventDefault();codeStep(f)}if(f.id==="repseudo"){e.preventDefault();repseudo(f)}if(f.dataset.alist){e.preventDefault();listCard(f.dataset.alist,+f.elements.p.value,+f.elements.d.value,f.elements.q?+f.elements.q.value:1)}});
 S.speed=1;
 render();setInterval(()=>{tick();header();const v=cur();if(v==="wagons"&&!$("#pack").classList.contains("on"))wagons();if(v==="accueil")chestRender();syncMkt();houseRun();if(v==="encheres"&&!$("#modal").classList.contains("on")&&Object.values(AUC).filter(a=>a.xp&&live(a)).length!==XPN)auctions();if(v==="accueil")boardTick();document.querySelectorAll("[data-end]").forEach(e=>{const r=+e.dataset.end-Date.now();e.textContent=left(r);e.classList.toggle("hot",r>0&&r<H)});save()},1000);
 initMkt();navBadge();setInterval(()=>cloudSave(),10000);addEventListener("pagehide",()=>cloudSave());document.addEventListener("visibilitychange",()=>{if(document.hidden)cloudSave();else checkCloud()});addEventListener("focus",()=>checkCloud());
