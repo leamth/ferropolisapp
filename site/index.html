@@ -95,6 +95,7 @@ h2.sec small{font:700 13px var(--fb);color:var(--mute);text-transform:none}
   <a href="#succes" data-v="succes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/></svg>Palmarès</a>
  </nav>
  <div class="sec">
+  <a href="#nouveautes" data-v="nouveautes">Nouveautés<span class="ndot" id="newsDot" hidden></span></a>
   <a href="#regles" data-v="regles">Règles du jeu</a>
   
  </div>
@@ -178,6 +179,13 @@ h2.sec small{font:700 13px var(--fb);color:var(--mute);text-transform:none}
 .aucc{all:unset;display:block;cursor:pointer;position:relative}
 .newb,.hasb{position:absolute;top:-7px;left:-5px;z-index:3;padding:3px 9px;border-radius:999px;font:800 11px/1.3 var(--fb);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 2px 0 var(--ink);border:2px solid var(--ink);transform:rotate(-6deg)}
 .newb{background:var(--yel);color:var(--ink)}
+.ndot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--yel);margin-left:8px;vertical-align:middle;box-shadow:0 0 0 2px var(--navy)}
+.nban{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-left:5px solid var(--yel);border-radius:12px;padding:10px 14px;margin:0 0 12px}
+.nbx{flex:1;display:flex;flex-direction:column;min-width:0}.nbx span{font-size:12px;color:var(--mute)}
+.nbt{font:800 10px var(--fb);letter-spacing:.06em;text-transform:uppercase;background:var(--yel);color:var(--ink);padding:3px 8px;border-radius:999px;white-space:nowrap}
+.nws{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:0 0 12px}.nws.nw{border-left:5px solid var(--yel)}
+.nws h3{margin:4px 0 6px;font-size:18px}.nws ul{margin:0;padding-left:20px}.nws li{margin:4px 0;line-height:1.45}
+.nwd{font:700 12px var(--fm);color:var(--mute);display:flex;gap:8px;align-items:center}
 /* Guichet express */
 .xp{background:var(--navy);color:#fff;border-radius:16px;padding:14px 16px;margin:0 0 14px}
 .xph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.xph b{font:700 15px var(--fm);letter-spacing:.06em;color:var(--yel);text-transform:uppercase}.xph span{font-size:12px;color:#a9bcc9}
@@ -301,6 +309,7 @@ em.re0{background:#f3e2d3!important;color:#7a4317!important}em.re1{background:#e
 @media (max-width:560px){.afs{grid-template-columns:1fr 1fr}.af select,.af input{font-size:16px}.afs .af.aq{grid-column:1}.aft{grid-column:2}}
 </style>
 <section class="view" id="v-accueil">
+ <div id="newsBan"></div>
  <div class="live2"><div id="board" class="board"></div></div>
  <div class="carnet" id="carnet"></div>
  <div class="hwrap"><div class="box week" id="week"></div><div id="lotwBox"></div></div>
@@ -394,6 +403,7 @@ em.re0{background:#f3e2d3!important;color:#7a4317!important}em.re1{background:#e
 <section class="view" id="v-encheres"><div id="aucBox"></div></section>
 <section class="view" id="v-boutique"><div id="shopBox"></div></section>
 <section class="view" id="v-profil"><div id="profBox"></div></section>
+<section class="view" id="v-nouveautes"><div class="rules" id="newsBox"></div></section>
 <section class="view" id="v-regles"><div class="rules" id="rulesBox"></div></section>
 </main>
 </div>
@@ -1421,6 +1431,25 @@ function zoomReset(){if(!ZM)return;[ZM.x,ZM.y,ZM.w,ZM.h]=ZM.b0;zoomApply()}
 let PTAB="ach";
 function succes(){const done=ACH.filter(a=>S.ach[a[0]]).length;$("#achCount").textContent=PTAB==="ach"?`${done} / ${ACH.length}`:"";$("#pt-ach").setAttribute("aria-pressed",PTAB==="ach");$("#pt-lb").setAttribute("aria-pressed",PTAB==="lb");$("#ach").hidden=PTAB!=="ach";$("#lbBox").innerHTML=PTAB==="lb"?lbHTML():"";
  $("#ach").innerHTML=ACH.map(([id,t,d,goal,val,rew])=>{const v=Math.min(goal,val()),ok=S.ach[id];return `<div class="ac${ok?" done":""}"><span class="md">${ok?"★":Math.floor(100*v/goal)+"%"}</span><span><h4>${t}</h4><span class="note">${d} · récompense : ${rew==="prem"?"un wagon premium":fmt(rew)+" jetons"}</span><span class="bar" style="display:block"><i style="width:${100*v/goal}%;background:var(--yel)"></i></span></span>${ok?`<span class="note" style="font-weight:700">Obtenu</span>`:`<button class="yel" data-ach="${id}" ${v<goal?"disabled":""}>${v}/${goal}</button>`}</div>`}).join("")}
+// ===== Nouveautés (journal des mises à jour, du plus récent au plus ancien) =====
+// id croissant ; "if" : n'affiche l'entrée que si la condition est vraie (ex. région ouverte)
+const NEWS=[
+ {id:12,d:"17 décembre 2026",t:"Rééquilibrage de l'économie",l:["Chaque exemplaire supplémentaire d'une carte rapporte un peu moins que le précédent : ×1,8 pour 2 exemplaires, ×2,5 pour 3, ×3,5 pour 5, ×4,5 pour 8, ×5,5 pour 12.","Les cartes valent plus cher : cote Éco 300, Premium 700, Affaires 2 000, Première 6 000, Grand Luxe 20 000.","Guichet express à partir de 70 % de la cote, ventes officielles à partir de 90 %.","Tes jetons déjà gagnés sont conservés."]},
+ {id:11,d:"16 décembre 2026",t:"Bienvenue en Auvergne-Rhône-Alpes !",if:()=>OPENREG.includes("ARA"),l:["326 nouvelles gares et 33 lignes à collectionner, de Lyon-Part-Dieu au Mont-Blanc Express.","La Carte montre maintenant la France : touche une région pour explorer ses départements.","Les wagons, les enchères et le quiz incluent les cartes des deux régions."]},
+ {id:10,d:"16 décembre 2026",t:"Guichet express, Tableau des départs et quiz",l:["⚡ Guichet express : une nouvelle carte en vente chaque minute, pour 3 à 6 minutes.","🚉 Tableau des départs en direct sur l'Accueil : tirages rares, titres, ventes adjugées.","🎯 « Quelle est cette gare ? » dans Collection : reconnais la gare sur la photo, +20 jetons par bonne réponse et un wagon offert tous les 5 bons coups d'affilée."]},
+ {id:9,d:"16 décembre 2026",t:"Enchères plus lisibles",l:["Guichet des enchères compact, avec la photo de chaque carte.","Filtres regroupés dans un menu, dont un nouveau filtre par vendeur (Ferropolis ou joueurs).","Badge ★ Nouveau sur les cartes que tu n'as pas, et ▣ sur celles posées sur tes emplacements."]},
+ {id:8,d:"16 décembre 2026",t:"Rôles, titres et écharpes",l:["Les rôles s'obtiennent en posant une carte sur un emplacement (5, 8 et 12 exemplaires).","Un seul Chef de gare par gare et un seul Directeur par ligne parmi tous les joueurs : le titre revient à celui qui pose le plus d'exemplaires.","Écharpe bronze, argent ou or sur les cartes posées selon le rôle."]},
+ {id:7,d:"16 décembre 2026",t:"Wagons : les cartes rares se méritent",l:["Les cartes Première et Grand Luxe sont plus rares.","Jamais plus d'une Première ou d'un Grand Luxe dans un même wagon."]},
+ {id:6,d:"15 décembre 2026",t:"Emplacements améliorés",l:["Les emplacements sont dans l'onglet Wagons.","Touche une carte posée pour la remplacer : tes cartes libres sont classées de la plus rentable à la moins rentable.","Le multiplicateur de chaque carte est détaillé (exemplaires, rôle, bonus)."]},
+ {id:5,d:"15 décembre 2026",t:"Lots et historique des enchères",l:["Vends plusieurs exemplaires identiques d'une carte en un seul lot.","Ferropolis propose aussi des lots dans ses ventes officielles.","Onglet Historique : tes enchères gagnées, perdues et tes ventes."]},
+ {id:4,d:"15 décembre 2026",t:"Sauvegarde plus fiable",l:["Ta partie ne peut plus être écrasée par un autre onglet ou un autre appareil.","La version la plus récente de ta partie est toujours conservée."]}
+];
+const newsList=()=>NEWS.filter(n=>!n.if||n.if());
+const newsTop=()=>{const l=newsList();return l.length?l[0].id:0};
+function newsMark(){const unread=newsTop()>(S.newsSeen||0);const d=$("#newsDot");if(d)d.hidden=!unread;const b=$("#newsBan");if(b){const n=newsList()[0];b.innerHTML=unread&&n?`<a class="nban" href="#nouveautes"><span class="nbt">Nouveau</span><span class="nbx"><b>${esc(n.t)}</b><span>${esc(n.d)} · voir les nouveautés</span></span><span aria-hidden="true">›</span></a>`:""}}
+function news(){$("#newsBox").innerHTML=`<h2 class="sec" style="margin-top:6px">Nouveautés</h2><p class="note" style="margin:-6px 0 16px">Ce qui change dans Ferropolis, mise à jour après mise à jour. Une idée ou un bug ? Écris à <a href="mailto:jeu.ferropolis@gmail.com">jeu.ferropolis@gmail.com</a>.</p>
+ ${newsList().map(n=>`<article class="nws${n.id>(S.newsSeen||0)?" nw":""}"><div class="nwd">${esc(n.d)}${n.id>(S.newsSeen||0)?` <span class="nbt">Nouveau</span>`:""}</div><h3>${esc(n.t)}</h3><ul>${n.l.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></article>`).join("")}`;
+ if(newsTop()>(S.newsSeen||0)){S.newsSeen=newsTop();save(false);setTimeout(newsMark,0)}}
 function rules(){$("#rulesBox").innerHTML=`<h2 class="sec" style="margin-top:6px">Règles du jeu</h2><ol><li><b>Wagons</b> : un wagon gratuit de 3 cartes arrive toutes les heures, ${MAXW} au maximum en réserve. Tu peux en acheter un pour ${fmt(BUY)} jetons, ou un wagon premium pour ${fmt(PREM)} jetons (une carte Affaires ou mieux garantie). Les cartes Première et Grand Luxe sont rares : <b>jamais plus d'une par wagon</b>.</li><li><b>Guichet express</b> : quand des joueurs sont en ligne, Ferropolis met une nouvelle carte en vente chaque minute, pour 3 à 6 minutes seulement.</li><li><b>Quelle est cette gare ?</b> : reconnais la gare sur la photo (10 questions par heure). +20 jetons par bonne réponse, et un wagon offert tous les 5 bons coups d'affilée.</li><li><b>Enchères</b> : mets une carte en vente (1 h à 3 jours) et les autres joueurs enchérissent en jetons. Tes jetons sont bloqués tant que tu mènes et rendus si quelqu'un surenchérit. Le vendeur touche le prix final moins 5 % de commission. Une offre dans la dernière minute prolonge la vente d'une minute. Tu peux aussi vendre un <b>lot</b> de 2 à 10 exemplaires identiques d'une même carte : il part en une seule fois au même acheteur. Toutes les 6 h, Ferropolis met lui-même des cartes en vente : 3 cartes plus une pour 2 joueurs inscrits (30 au maximum), surtout des cartes Éco et Premium ; au plus une Première par tranche de 8 cartes, et une carte Grand Luxe seulement à partir de 15 cartes, rarement. Au hasard, environ une carte Éco, Premium ou Affaires sur 5 est proposée en lot de 2 à 4 exemplaires, un peu moins cher que l'unité.</li><li><b>Emplacements</b> : pose tes cartes sur tes emplacements. Une carte posée rapporte chaque jour son revenu de base, multiplié selon ton nombre d'exemplaires : ×1,8 pour 2, ×2,5 pour 3, ×3,5 pour 5, ×4,5 pour 8, ×5,5 pour 12 (chaque exemplaire en plus rapporte un peu moins que le précédent). Tu as 11 emplacements rangés par rareté : 3 en Éco, 3 en Premium, 2 en Affaires, 2 en Première et 1 en Grand Luxe. Une carte ne peut aller que sur un emplacement de sa rareté. Les 3 places Éco, 2 Premium et 1 Affaires sont ouvertes dès le départ ; les autres se débloquent avec des jetons : 3e Premium 5 000, 2e Affaires 10 000, 1re Première 20 000, 2e Première 40 000, Grand Luxe 80 000.</li><li><b>Coffre</b> : il se remplit jusqu'à 24 heures de recettes. Encaisse-le au moins une fois par jour.</li><li><b>Rôles</b> : ils s'obtiennent en <b>posant une carte sur un emplacement</b>. 5, 8 et 12 exemplaires d'une même gare font de toi Agent de quai (×1,1), Chef de quai (×1,5) puis Chef de gare (×2). Pour une ligne : Contrôleur, Conducteur, Directeur de ligne. <b>Il n'y a qu'un seul Chef de gare par gare (et un seul Directeur par ligne) parmi tous les joueurs</b> : le titre revient au premier qui pose 12 exemplaires, puis à celui qui en pose davantage. À égalité, le détenteur garde son titre ; les autres restent Chef de quai ou Conducteur.</li><li><b>Bonus</b> : ligne patrimoine +25 %, réseau complet (toutes les gares d'une ligne) ×1,5, palier d'explorateur +1 % par palier.</li><li><b>Défis de la semaine</b> : chaque lundi, 5 nouveaux défis (les mêmes pour tous les joueurs) rapportent des jetons ; les réussir tous offre un wagon premium.</li><li><b>Ligne de la semaine</b> : chaque semaine, une ligne et ses gares rapportent deux fois plus quand elles sont posées, et sortent plus souvent dans les wagons.</li><li><b>Objectifs de collection</b> : une ligne complète (toutes ses gares) rapporte 150 jetons par gare (500 au minimum) ; un département complet rapporte 3 000 jetons et un wagon premium.</li><li><b>Classement</b> : dans le Palmarès, compare ta collection à celle des autres joueurs et touche un pseudo pour voir ses cartes.</li><li><b>Billet du jour</b> : chaque jour, 3 missions (les mêmes pour tous les joueurs). Fais-les puis composte ton billet. Plus ta série de jours composés est longue, plus la récompense grimpe : de 300 jetons le 1er jour à 2 000 le 9e, et un wagon premium le 10e. Un jour sans compostage remet la série à 1.</li><li><b>Amis et échanges</b> : depuis ton profil, ajoute des amis avec leur pseudo pour suivre leur progression et échanger une carte contre une carte de même rareté.</li><li><b>Régions</b> : de nouvelles régions sont ouvertes au fil des mises à jour, pour tous les joueurs en même temps.</li></ol><p class="note" style="margin-top:14px">Un bug, une idée ? Écris à <a href="mailto:jeu.ferropolis@gmail.com">jeu.ferropolis@gmail.com</a>.</p>
  <table class="t"><tr><th>Rareté</th><th>Chance</th><th>Gares</th><th class="n">Cote</th></tr>${RAR.map(r=>`<tr><td style="font-weight:700;color:var(--${r==="C"?"mute":r})">${RN[r]}</td><td>${String(WEIGHT[r]).replace(".",",")} %</td><td>${{L:"2 % les plus fréquentées",E:"6 % suivantes",R:"14 % suivantes",N:"30 % suivantes",C:"les autres"}[r]}</td><td class="n">${fmt(COTE[r])}</td></tr>`).join("")}</table>
  <p class="note">Données : open data SNCF (gares voyageurs, fréquentation 2025, tracés du réseau ferré national) et Bordeaux Métropole (tramway). Noms des lignes et photos : Wikipédia et Wikimedia Commons. Fond de carte © Mapbox © OpenStreetMap.</p>
@@ -1792,7 +1821,7 @@ function pay(k){if(k==="pass"){S.sub=true;S.spent=(S.spent||0)+5;try{if(window.N
  toast(`${p[1]} ajouté : ${[g.prem?g.prem+" wagons premium":"",g.sil?fmt(g.sil)+" jetons":""].filter(Boolean).join(" et ")}.`);render()}
 
 // --- navigation ---
-const VIEWS=["accueil","wagons","collection","encheres","boutique","carte","succes","regles","profil"];
+const VIEWS=["accueil","wagons","collection","encheres","boutique","carte","succes","regles","nouveautes","profil"];
 const cur=()=>{const v=location.hash.slice(1);return VIEWS.includes(v)?v:"accueil"};
 function header(){$("#pWag").textContent=S.wag+(S.prem?` +${S.prem}★`:"");$("#pSil").textContent=fmt(S.sil)}
 // ===================== profil, amis et échanges =====================
@@ -1841,6 +1870,7 @@ function profil(){const el=$("#profBox");if(!el)return;const p=PROFILES[ME]||{ps
  <h2 class="sec">Mes favoris <small>pour le plaisir, sans effet sur le jeu</small></h2><div class="favs">${favHTML("gare",p.fav_gare,1)}${favHTML("ligne",p.fav_line,1)}</div>
  <h2 class="sec">Mes amis <small>${SOC&&!SOC.err?SOC.friends.length:""}</small></h2>${friendsHTML()}
  <h2 class="sec">Échanges</h2>${tradesHTML()}
+ <a class="nban" href="#nouveautes" style="margin-top:22px"><span class="nbt">Nouveautés</span><span class="nbx"><b>Les dernières mises à jour du jeu</b><span>Ce qui a changé dans Ferropolis</span></span><span aria-hidden="true">›</span></a>
  <div class="fb"><div class="fbi" aria-hidden="true">✉</div><div><b>Un bug, une idée ?</b><p>Une gare oubliée, une ligne mal tracée, une amélioration à proposer : écris-moi, je lis tout.</p><a class="fbm" href="mailto:jeu.ferropolis@gmail.com?subject=Ferropolis%20%C2%B7%20retour">jeu.ferropolis@gmail.com</a></div></div>
  <details class="danger"><summary>Paramètres avancés</summary><p class="note">Recommencer efface ta collection, tes jetons, tes wagons et tes emplacements. Ton compte, ton pseudo et tes amis sont conservés. Cette action est définitive.</p><button data-sx="resetm">Recommencer ma partie…</button></details>`}
 function friendsHTML(){if(!SB)return `<p class="note">Les amis sont disponibles dans la version en ligne.</p>`;
@@ -1950,7 +1980,7 @@ document.addEventListener("submit",async e=>{if(e.target.id!=="addf")return;e.pr
  const btn=e.target.querySelector("button");btn.disabled=true;const {data}=await SB.rpc("friend_request",{p_pseudo:v});btn.disabled=false;friendMsg(data);if(data==="envoyee"||data==="acceptee")i.value="";await loadSocial();profil()});
 
 function render(){tick();daily();if(!$("#pack").classList.contains("on")){const gd=autoGoals();if(gd.length){save();gd.forEach((o,i)=>setTimeout(()=>toast(goalMsg(o)),i*2800))}}header();const v=cur();document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id==="v-"+v));document.querySelectorAll("#nav a,.side .sec a[data-v]").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
- if(v==="accueil")home();if(v==="wagons")wagons();if(v==="collection")collection();if(v==="carte")map();if(v==="succes")succes();if(v==="encheres"){auctions();(S.mkt.inbox||[]).forEach(x=>x.seen=x.seen)}if(v==="boutique")shop();if(v==="regles")rules();if(v==="profil"){profil();if(Date.now()-(loadSocial.t||0)>8000)loadSocial().then(()=>{if(cur()==="profil")profil()})}}
+ if(v==="accueil")home();if(v==="wagons")wagons();if(v==="collection")collection();if(v==="carte")map();if(v==="succes")succes();if(v==="encheres"){auctions();(S.mkt.inbox||[]).forEach(x=>x.seen=x.seen)}if(v==="boutique")shop();if(v==="regles")rules();if(v==="nouveautes")news();newsMark();if(v==="profil"){profil();if(Date.now()-(loadSocial.t||0)>8000)loadSocial().then(()=>{if(cur()==="profil")profil()})}}
 let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2800)}
 
 // titres en lettres de tableau des départs
